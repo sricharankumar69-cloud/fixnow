@@ -16,7 +16,7 @@ import {
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { useDataStore } from '@/stores/dataStore';
-import type { Booking } from '@/types/database';
+import { estimateTotal } from '@/lib/estimate';
 
 interface EstimateLineItem {
   itemType: 'labour' | 'spare_part';
@@ -36,7 +36,8 @@ export default function ActiveJobsPage() {
       b.status !== 'cancelled'
   );
 
-  const [selectedJob, setSelectedJob] = useState<Booking | null>(activeJobs[0] || null);
+  const [selectedId, setSelectedId] = useState(activeJobs[0]?.id);
+  const selectedJob = activeJobs.find(job => job.id === selectedId) ?? activeJobs[0];
 
   // Estimate creation modal state
   const [showEstimateModal, setShowEstimateModal] = useState(false);
@@ -59,7 +60,7 @@ export default function ActiveJobsPage() {
 
   const handleEstimateSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedJob || !diagnosis.trim()) return;
+    if (!selectedJob || !diagnosis.trim() || totalEstimateAmount === null) return;
 
     submitEstimate({
       bookingId: selectedJob.id,
@@ -71,10 +72,7 @@ export default function ActiveJobsPage() {
     setShowEstimateModal(false);
   };
 
-  const totalEstimateAmount = items.reduce(
-    (sum, it) => sum + it.quantity * it.unitPrice,
-    0
-  );
+  const totalEstimateAmount = estimateTotal(items);
 
   return (
     <div className="max-w-6xl mx-auto space-y-8 pb-12">
@@ -101,7 +99,7 @@ export default function ActiveJobsPage() {
             {activeJobs.map((job) => (
               <div
                 key={job.id}
-                onClick={() => setSelectedJob(job)}
+                onClick={() => setSelectedId(job.id)}
                 className={`p-4 rounded-2xl border-2 cursor-pointer transition-all ${
                   selectedJob?.id === job.id
                     ? 'border-electric bg-white shadow-md'
@@ -332,10 +330,11 @@ export default function ActiveJobsPage() {
                   <input
                     type="number"
                     min={1}
-                    value={it.quantity}
+                    required
+                    value={Number.isFinite(it.quantity) ? it.quantity : ''}
                     onChange={(e) => {
                       const updated = [...items];
-                      updated[idx].quantity = parseInt(e.target.value) || 1;
+                      updated[idx].quantity = e.target.valueAsNumber;
                       setItems(updated);
                     }}
                     className="w-14 p-2 rounded-lg border border-border text-xs text-center"
@@ -345,10 +344,11 @@ export default function ActiveJobsPage() {
                     type="number"
                     min={0}
                     placeholder="Price"
-                    value={it.unitPrice}
+                    step="0.01"
+                    value={Number.isFinite(it.unitPrice) ? it.unitPrice : ''}
                     onChange={(e) => {
                       const updated = [...items];
-                      updated[idx].unitPrice = parseFloat(e.target.value) || 0;
+                      updated[idx].unitPrice = e.target.valueAsNumber;
                       setItems(updated);
                     }}
                     className="w-20 p-2 rounded-lg border border-border text-xs text-right font-mono"
@@ -371,10 +371,10 @@ export default function ActiveJobsPage() {
 
           <div className="p-3 bg-ivory rounded-xl flex justify-between items-center font-bold text-sm">
             <span>Total Quotation:</span>
-            <span className="font-mono text-electric">₹{totalEstimateAmount}</span>
+            <span className="font-mono text-electric">{totalEstimateAmount === null ? 'Check quantities and prices' : '₹' + totalEstimateAmount}</span>
           </div>
 
-          <Button fullWidth type="submit" size="md">
+          <Button disabled={totalEstimateAmount === null} fullWidth type="submit" size="md">
             Transmit Estimate to Customer
           </Button>
         </form>

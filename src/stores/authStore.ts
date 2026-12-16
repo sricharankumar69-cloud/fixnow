@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+import { supabase, isDemo, isSupabaseConfigured } from '@/lib/supabase';
 import type { Profile, UserRole } from '@/types/database';
 
 export const DEMO_PROFILES: Record<UserRole, Profile> = {
@@ -41,86 +41,90 @@ export const DEMO_PROFILES: Record<UserRole, Profile> = {
 interface AuthState {
   user: Profile | null;
   isLoading: boolean;
+  recovering: boolean;
   isAuthenticated: boolean;
-  initialize: () => Promise<void>;
+  initialize: () => () => void;
   signUp: (email: string, password: string, fullName: string, role: UserRole, phone?: string) => Promise<{ error: string | null }>;
   signIn: (email: string, password: string) => Promise<{ error: string | null; role?: UserRole }>;
   loginAsDemo: (role: UserRole) => void;
   signOut: () => Promise<void>;
-  updateProfile: (updates: Partial<Profile>) => Promise<{ error: string | null }>;
+  updateProfile: (updates: Pick<Profile, 'full_name' | 'phone'>) => Promise<{ error: string | null }>;
+}
+
+const signedOut = { user: null, recovering: false, isAuthenticated: false, isLoading: false };
+const unavailable = { error: 'Account services are unavailable. Please try again later.' };
+const demoKey = 'fixnow_demo_user';
+let sessionVersion = 0;
+
+function validProfile(profile: Profile | null): profile is Profile {
+  return !!profile && profile.is_active === true && typeof profile.id === 'string'
+    && ['customer', 'technician', 'admin'].includes(profile.role);
+}
+
+async function verifiedProfile(id: string) {
+  const { data, error } = await supabase.auth.getUser();
+  if (error || data.user?.id !== id) return null;
+  const { data: profile } = await supabase.from('profiles').select('*').eq('id', id).single();
+  return validProfile(profile) ? profile : null;
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
-  user: null,
-  isLoading: false,
-  isAuthenticated: false,
+  ...signedOut,
+  isLoading: true,
 
-  initialize: async () => {
-    // Check saved demo user or Supabase session
-    const savedDemo = localStorage.getItem('fixnow_demo_user');
-    if (savedDemo) {
+  initialize: () => {
+    if (isDemo) {
       try {
-        const parsed = JSON.parse(savedDemo) as Profile;
-        set({ user: parsed, isAuthenticated: true, isLoading: false });
-        return;
-      } catch {
-        localStorage.removeItem('fixnow_demo_user');
-      }
-    }
-
-    if (!isSupabaseConfigured()) {
-      set({ isLoading: false });
-      return;
-    }
-
-    try {
-      set({ isLoading: true });
-      const sessionPromise = supabase.auth.getSession();
-      const timeoutPromise = new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error('Supabase session check timed out')), 3000)
-      );
-      const { data: { session } } = await Promise.race([sessionPromise, timeoutPromise]);
-      if (session?.user) {
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', session.user.id)
-          .single();
-        if (profile) {
+        const profile = JSON.parse(localStorage.getItem(demoKey) || 'null');
+        if (validProfile(profile)) {
           set({ user: profile, isAuthenticated: true, isLoading: false });
-          return;
+          return () => {};
         }
+      } catch {
+        // Ignore unreadable demo state.
       }
-      set({ isLoading: false });
-    } catch {
-      set({ isLoading: false });
+    }
+    localStorage.removeItem(demoKey);
+    if (!isSupabaseConfigured()) {
+      set(signedOut);
+      return () => {};
     }
 
-    supabase.auth.onAuthStateChange(async (event, session) => {
-      if (event === 'SIGNED_OUT') {
-        set({ user: null, isAuthenticated: false });
-      } else if (session?.user) {
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', session.user.id)
-          .single();
-        if (profile) {
-          set({ user: profile, isAuthenticated: true });
-        }
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      const version = ++sessionVersion;
+      if (!session) {
+        set(signedOut);
+        return;
       }
+      const id = session.user.id;
+      const recovering = event === 'PASSWORD_RECOVERY' || (get().user?.id === id && get().recovering);
+      if (get().user?.id !== id) set({ ...signedOut, isLoading: true });
+      // Finish the SDK callback before fetching the verified profile.
+      setTimeout(async () => {
+        if (sessionVersion !== version) return;
+        const profile = await verifiedProfile(id).catch(() => null);
+        if (sessionVersion === version) {
+          set(profile ? { user: profile, recovering, isAuthenticated: true, isLoading: false } : signedOut);
+        }
+      }, 0);
     });
+    return () => {
+      sessionVersion++;
+      data.subscription.unsubscribe();
+    };
   },
 
-  loginAsDemo: (role: UserRole) => {
+  loginAsDemo: (role) => {
+    if (!isDemo) return;
     const demoProfile = DEMO_PROFILES[role];
-    localStorage.setItem('fixnow_demo_user', JSON.stringify(demoProfile));
+    localStorage.setItem(demoKey, JSON.stringify(demoProfile));
     set({ user: demoProfile, isAuthenticated: true });
   },
 
   signUp: async (email, password, fullName, role, phone) => {
-    if (!isSupabaseConfigured()) {
-      // In demo/offline mode, mock successful registration
+    if (role !== 'customer' && role !== 'technician') return unavailable;
+    if (!isDemo && !isSupabaseConfigured()) return unavailable;
+    if (isDemo) {
       const newProfile: Profile = {
         id: `mock-user-${Date.now()}`,
         email,
@@ -133,7 +137,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         updated_at: new Date().toISOString(),
       };
       if (role === 'customer') {
-        localStorage.setItem('fixnow_demo_user', JSON.stringify(newProfile));
+        localStorage.setItem(demoKey, JSON.stringify(newProfile));
         set({ user: newProfile, isAuthenticated: true });
       }
       return { error: null };
@@ -152,8 +156,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   signIn: async (email, password) => {
-    // If credentials match demo patterns or Supabase isn't connected
-    if (!isSupabaseConfigured()) {
+    if (!isDemo && !isSupabaseConfigured()) return unavailable;
+    if (isDemo) {
       let role: UserRole = 'customer';
       if (email.includes('tech') || email.includes('technician')) role = 'technician';
       if (email.includes('admin')) role = 'admin';
@@ -162,52 +166,45 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         ...DEMO_PROFILES[role],
         email,
       };
-      localStorage.setItem('fixnow_demo_user', JSON.stringify(demoProfile));
+      localStorage.setItem(demoKey, JSON.stringify(demoProfile));
       set({ user: demoProfile, isAuthenticated: true });
       return { error: null, role };
     }
 
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) return { error: error.message };
-    if (data.user) {
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', data.user.id)
-        .single();
-      if (profile) {
-        set({ user: profile, isAuthenticated: true });
-        return { error: null, role: profile.role };
-      }
+    const version = ++sessionVersion;
+    const profile = data.user ? await verifiedProfile(data.user.id).catch(() => null) : null;
+    if (!profile || sessionVersion !== version) {
+      if (sessionVersion === version) set(signedOut);
+      return { error: 'Unable to verify this account. Please try again.' };
     }
-    return { error: 'Login failed. Please try again.' };
+    set({ user: profile, recovering: false, isAuthenticated: true, isLoading: false });
+    return { error: null, role: profile.role };
   },
 
   signOut: async () => {
-    localStorage.removeItem('fixnow_demo_user');
-    if (isSupabaseConfigured()) {
-      await supabase.auth.signOut();
-    }
-    set({ user: null, isAuthenticated: false });
+    sessionVersion++;
+    localStorage.removeItem(demoKey);
+    set(signedOut);
+    if (isSupabaseConfigured()) await supabase.auth.signOut({ scope: 'local' });
   },
 
-  updateProfile: async (updates) => {
+  updateProfile: async ({ full_name, phone }) => {
     const user = get().user;
-    if (!user) return { error: 'Not authenticated' };
-    
-    if (!isSupabaseConfigured()) {
-      const updated = { ...user, ...updates, updated_at: new Date().toISOString() };
-      localStorage.setItem('fixnow_demo_user', JSON.stringify(updated));
-      set({ user: updated });
-      return { error: null };
+    if (!user || !full_name.trim()) return { error: 'Please enter a name while signed in.' };
+    const updates = { full_name: full_name.trim(), phone: phone?.trim() || null };
+    let updated = { ...user, ...updates, updated_at: new Date().toISOString() };
+    if (isDemo) {
+      localStorage.setItem(demoKey, JSON.stringify(updated));
+    } else {
+      if (!isSupabaseConfigured()) return unavailable;
+      const { data, error } = await supabase.from('profiles').update(updates)
+        .eq('id', user.id).select('*').single();
+      if (error || !validProfile(data)) return unavailable;
+      updated = data;
     }
-
-    const { error } = await supabase
-      .from('profiles')
-      .update(updates)
-      .eq('id', user.id);
-    if (error) return { error: error.message };
-    set({ user: { ...user, ...updates } });
+    if (get().user?.id === user.id) set({ user: updated });
     return { error: null };
   },
 }));

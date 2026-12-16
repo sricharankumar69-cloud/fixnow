@@ -4,7 +4,7 @@ import { motion } from 'motion/react';
 import { Wrench, Mail, ArrowLeft, CheckCircle2, Send } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+import { supabase, isDemo, isSupabaseConfigured } from '@/lib/supabase';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -22,9 +22,10 @@ export default function ForgotPasswordPage() {
     setError('');
     setIsLoading(true);
     try {
+      if (!isDemo && !isSupabaseConfigured()) throw new Error('Unavailable');
       if (isSupabaseConfigured()) {
         const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/auth/login`,
+          redirectTo: `${window.location.origin}/auth/reset-password`,
         });
         if (resetError) {
           setError(resetError.message);
@@ -61,9 +62,9 @@ export default function ForgotPasswordPage() {
             <div className="w-14 h-14 rounded-2xl bg-mint/15 mx-auto flex items-center justify-center">
               <CheckCircle2 className="w-7 h-7 text-mint" />
             </div>
-            <h1 className="text-xl font-bold text-charcoal font-heading">Check Your Inbox</h1>
+            <h1 className="text-xl font-bold text-charcoal font-heading">{isDemo ? 'Demo reset complete' : 'Check Your Inbox'}</h1>
             <p className="text-sm text-slate leading-relaxed">
-              If an account exists for <strong className="text-charcoal">{email}</strong>, we have prepared a password recovery link.
+              {isDemo ? 'Demo mode does not send emails.' : 'If an account exists, check your email for a recovery link.'}
             </p>
             <Link to="/auth/login" className="block pt-2">
               <Button fullWidth>Return to Sign In</Button>

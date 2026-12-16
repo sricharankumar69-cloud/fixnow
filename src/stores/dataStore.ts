@@ -1,3 +1,5 @@
+import { estimateTotal } from '@/lib/estimate';
+import { isDemo } from '@/lib/supabase';
 import { create } from 'zustand';
 import type {
   Booking,
@@ -209,7 +211,7 @@ interface DataState {
   }) => void;
   approveEstimate: (bookingId: string) => void;
   rejectEstimate: (bookingId: string) => void;
-  processPayment: (bookingId: string, paymentType: 'inspection' | 'repair', method: 'online' | 'cash') => void;
+  processPayment: (bookingId: string, paymentType: 'inspection' | 'repair', method: 'online' | 'cash') => boolean;
   submitReview: (bookingId: string, technicianId: string, rating: number, comment: string) => void;
   toggleTechnicianOnline: (technicianId: string) => void;
   approveTechnician: (technicianId: string) => void;
@@ -301,7 +303,7 @@ export const useDataStore = create<DataState>((set, get) => ({
       problem_images: data.problemImages || [],
       preferred_date: data.preferredDate,
       preferred_time_slot: data.preferredTimeSlot,
-      inspection_fee: service?.base_inspection_fee || 199,
+      inspection_fee: service?.base_inspection_fee ?? 199,
       notes: null,
       cancelled_by: null,
       cancellation_reason: null,
@@ -344,7 +346,8 @@ export const useDataStore = create<DataState>((set, get) => ({
   },
 
   submitEstimate: (estimateData) => {
-    const total = estimateData.items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
+    const total = estimateTotal(estimateData.items);
+    if (!isDemo || total === null) return;
     const estimateId = `est-${Date.now()}`;
     const estimate: RepairEstimate = {
       id: estimateId,
@@ -410,9 +413,13 @@ export const useDataStore = create<DataState>((set, get) => ({
 
   processPayment: (bookingId, paymentType, method) => {
     const booking = get().bookings.find((b) => b.id === bookingId);
-    const amount = paymentType === 'inspection'
-      ? (booking?.inspection_fee || 199)
-      : (get().estimates[bookingId]?.total_amount || 450);
+    if (!isDemo || !booking || get().payments.some(payment =>
+      payment.booking_id === bookingId && payment.payment_type === paymentType &&
+      payment.payment_status === 'completed')) return false;
+    const estimate = get().estimates[bookingId];
+    if (paymentType === 'repair' &&
+        (booking.status !== 'repair_in_progress' || estimate?.status !== 'approved')) return false;
+    const amount = paymentType === 'inspection' ? booking.inspection_fee : estimate.total_amount;
 
     const payment: Payment = {
       id: `pay-${Date.now()}`,
@@ -422,9 +429,9 @@ export const useDataStore = create<DataState>((set, get) => ({
       payment_type: paymentType,
       payment_method: method,
       payment_status: 'completed',
-      razorpay_order_id: `order_fxn_${Date.now()}`,
-      razorpay_payment_id: `pay_fxn_${Math.random().toString(36).substring(4)}`,
-      razorpay_signature: `sig_verified_${Date.now()}`,
+      razorpay_order_id: null,
+      razorpay_payment_id: null,
+      razorpay_signature: null,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
@@ -437,6 +444,7 @@ export const useDataStore = create<DataState>((set, get) => ({
           : b
       ),
     }));
+    return true;
   },
 
   submitReview: (bookingId, technicianId, rating, comment) => {

@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { useDataStore } from '@/stores/dataStore';
 import { BOOKING_STATUSES } from '@/lib/constants';
-import type { Booking, BookingStatus } from '@/types/database';
+import type { BookingStatus } from '@/types/database';
 
 const TIMELINE_STEPS: { status: BookingStatus; label: string }[] = [
   { status: 'pending', label: 'Request Received' },
@@ -43,16 +43,16 @@ export default function MyBookingsPage() {
     submitReview,
   } = useDataStore();
 
-  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(
-    bookings[0] || null
-  );
+  const [selectedId, setSelectedId] = useState(bookings[0]?.id);
+  const selectedBooking = bookings.find(booking => booking.id === selectedId) ?? bookings[0];
 
   // Modals
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [ratingVal, setRatingVal] = useState(5);
   const [reviewComment, setReviewComment] = useState('');
   const [paymentProcessing, setPaymentProcessing] = useState(false);
-  const [paymentSuccess, setPaymentSuccess] = useState(false);
+  const [paidId, setPaidId] = useState<string | null>(null);
+  const paymentSuccess = paidId === selectedBooking?.id;
 
   const activeEstimate = selectedBooking ? estimates[selectedBooking.id] : null;
 
@@ -64,9 +64,8 @@ export default function MyBookingsPage() {
     if (!selectedBooking) return;
     setPaymentProcessing(true);
     setTimeout(() => {
-      processPayment(selectedBooking.id, 'repair', method);
+      if (processPayment(selectedBooking.id, 'repair', method)) setPaidId(selectedBooking.id);
       setPaymentProcessing(false);
-      setPaymentSuccess(true);
     }, 1000);
   };
 
@@ -106,7 +105,7 @@ export default function MyBookingsPage() {
               return (
                 <div
                   key={bk.id}
-                  onClick={() => setSelectedBooking(bk)}
+                  onClick={() => setSelectedId(bk.id)}
                   className={`p-4 rounded-2xl border-2 cursor-pointer transition-all ${
                     isSelected
                       ? 'border-electric bg-white shadow-md'
@@ -327,7 +326,7 @@ export default function MyBookingsPage() {
                     </h4>
                     {paymentSuccess && (
                       <span className="text-xs bg-mint/15 text-success font-bold px-2 py-0.5 rounded">
-                        Paid Successfully
+                        Demo payment recorded
                       </span>
                     )}
                   </div>
@@ -335,7 +334,7 @@ export default function MyBookingsPage() {
                   <p className="text-xs text-slate">
                     Amount Due:{' '}
                     <strong className="text-charcoal font-mono text-sm">
-                      ₹{activeEstimate?.total_amount || selectedBooking.inspection_fee}
+                      ₹{activeEstimate?.total_amount ?? selectedBooking.inspection_fee}
                     </strong>
                   </p>
 
@@ -346,14 +345,15 @@ export default function MyBookingsPage() {
                         isLoading={paymentProcessing}
                         onClick={() => handlePay('online')}
                       >
-                        Pay Online (Razorpay)
+                        Simulate online payment
                       </Button>
                       <Button
                         size="sm"
                         variant="outline"
+                        disabled={paymentProcessing}
                         onClick={() => handlePay('cash')}
                       >
-                        Pay in Cash
+                        Simulate cash payment
                       </Button>
                     </div>
                   )}

@@ -1,5 +1,6 @@
 -- FixNow Supabase PostgreSQL Schema
--- Premium, Full-Stack, Location-Based Appliance Repair Marketplace
+-- Fresh databases only. Existing databases require a separately reviewed migration.
+BEGIN;
 
 -- Enable UUID extension
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
@@ -76,7 +77,7 @@ CREATE TABLE IF NOT EXISTS public.services (
   slug TEXT UNIQUE NOT NULL,
   description TEXT,
   icon TEXT,
-  base_inspection_fee NUMERIC(10,2) DEFAULT 199.00 NOT NULL,
+  base_inspection_fee NUMERIC(10,2) DEFAULT 199.00 NOT NULL CHECK (base_inspection_fee BETWEEN 0 AND 99999999.99),
   is_active BOOLEAN DEFAULT TRUE NOT NULL,
   display_order INT DEFAULT 0 NOT NULL,
   created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
@@ -124,7 +125,7 @@ CREATE TABLE IF NOT EXISTS public.bookings (
   problem_images TEXT[] DEFAULT ARRAY[]::TEXT[],
   preferred_date DATE NOT NULL,
   preferred_time_slot TEXT NOT NULL,
-  inspection_fee NUMERIC(10,2) DEFAULT 199.00 NOT NULL,
+  inspection_fee NUMERIC(10,2) DEFAULT 199.00 NOT NULL CHECK (inspection_fee BETWEEN 0 AND 99999999.99),
   notes TEXT,
   cancelled_by UUID REFERENCES public.profiles(id),
   cancellation_reason TEXT,
@@ -148,7 +149,7 @@ CREATE TABLE IF NOT EXISTS public.repair_estimates (
   booking_id UUID UNIQUE NOT NULL REFERENCES public.bookings(id) ON DELETE CASCADE,
   technician_id UUID NOT NULL REFERENCES public.technician_profiles(id),
   diagnosis TEXT NOT NULL,
-  total_amount NUMERIC(10,2) DEFAULT 0.00 NOT NULL,
+  total_amount NUMERIC(10,2) DEFAULT 0.00 NOT NULL CHECK (total_amount BETWEEN 0 AND 99999999.99),
   status estimate_status DEFAULT 'pending' NOT NULL,
   diagnosis_images TEXT[] DEFAULT ARRAY[]::TEXT[],
   created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
@@ -161,9 +162,9 @@ CREATE TABLE IF NOT EXISTS public.estimate_items (
   estimate_id UUID NOT NULL REFERENCES public.repair_estimates(id) ON DELETE CASCADE,
   item_type item_type_enum NOT NULL,
   description TEXT NOT NULL,
-  quantity INT DEFAULT 1 NOT NULL,
-  unit_price NUMERIC(10,2) NOT NULL,
-  total_price NUMERIC(10,2) NOT NULL,
+  quantity INT DEFAULT 1 NOT NULL CHECK (quantity > 0),
+  unit_price NUMERIC(10,2) NOT NULL CHECK (unit_price BETWEEN 0 AND 99999999.99),
+  total_price NUMERIC(10,2) NOT NULL CHECK (total_price = quantity * unit_price),
   created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
 );
 
@@ -172,12 +173,12 @@ CREATE TABLE IF NOT EXISTS public.payments (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   booking_id UUID NOT NULL REFERENCES public.bookings(id) ON DELETE CASCADE,
   customer_id UUID NOT NULL REFERENCES public.profiles(id),
-  amount NUMERIC(10,2) NOT NULL,
+  amount NUMERIC(10,2) NOT NULL CHECK (amount BETWEEN 0 AND 99999999.99),
   payment_type payment_type_enum NOT NULL,
   payment_method payment_method_enum DEFAULT 'online' NOT NULL,
   payment_status payment_status_enum DEFAULT 'pending' NOT NULL,
   razorpay_order_id TEXT,
-  razorpay_payment_id TEXT,
+  razorpay_payment_id TEXT UNIQUE,
   razorpay_signature TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
   updated_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
@@ -200,7 +201,7 @@ CREATE TABLE IF NOT EXISTS public.technician_earnings (
 CREATE TABLE IF NOT EXISTS public.technician_withdrawals (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   technician_id UUID NOT NULL REFERENCES public.technician_profiles(id) ON DELETE CASCADE,
-  amount NUMERIC(10,2) NOT NULL,
+  amount NUMERIC(10,2) NOT NULL CHECK (amount BETWEEN 0 AND 99999999.99),
   status TEXT DEFAULT 'pending' NOT NULL,
   bank_details JSONB NOT NULL DEFAULT '{}'::JSONB,
   processed_at TIMESTAMPTZ,
@@ -252,49 +253,161 @@ CREATE TABLE IF NOT EXISTS public.platform_settings (
   updated_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
 );
 
--- Row Level Security (RLS) Policies
+-- Only the application tables are in scope. Additional operations require explicit grants.
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.customer_addresses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.appliance_categories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.services ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.technician_profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.technician_skills ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.bookings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.booking_status_history ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.repair_estimates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.estimate_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.payments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.technician_earnings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.technician_withdrawals ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.reviews ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.complaints ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.platform_settings ENABLE ROW LEVEL SECURITY;
 
--- Profiles: Anyone authenticated can read their own profile, Admins read all
-CREATE POLICY "Users can read own profile" ON public.profiles FOR SELECT USING (auth.uid() = id);
-CREATE POLICY "Users can update own profile" ON public.profiles FOR UPDATE USING (auth.uid() = id);
+REVOKE ALL ON TABLE
+  public.profiles,
+  public.customer_addresses,
+  public.appliance_categories,
+  public.services,
+  public.technician_profiles,
+  public.technician_skills,
+  public.bookings,
+  public.booking_status_history,
+  public.repair_estimates,
+  public.estimate_items,
+  public.payments,
+  public.technician_earnings,
+  public.technician_withdrawals,
+  public.reviews,
+  public.notifications,
+  public.complaints,
+  public.platform_settings
+FROM PUBLIC, anon, authenticated;
 
--- Customer Addresses
-CREATE POLICY "Customers can manage own addresses" ON public.customer_addresses FOR ALL USING (auth.uid() = customer_id);
-
--- Technician Profiles
-CREATE POLICY "Public read approved technicians" ON public.technician_profiles FOR SELECT USING (approval_status = 'approved' OR auth.uid() = user_id);
-CREATE POLICY "Technicians update own profile" ON public.technician_profiles FOR UPDATE USING (auth.uid() = user_id);
-
--- Bookings
-CREATE POLICY "Customers manage own bookings" ON public.bookings FOR ALL USING (auth.uid() = customer_id);
-CREATE POLICY "Technicians view assigned bookings" ON public.bookings FOR SELECT USING (
-  technician_id IN (SELECT id FROM public.technician_profiles WHERE user_id = auth.uid())
+GRANT SELECT ON public.appliance_categories, public.services TO anon, authenticated;
+CREATE POLICY active_categories ON public.appliance_categories FOR SELECT USING (is_active);
+CREATE POLICY active_services ON public.services FOR SELECT USING (
+  is_active AND EXISTS (SELECT 1 FROM public.appliance_categories WHERE id = category_id)
 );
-CREATE POLICY "Technicians update assigned bookings" ON public.bookings FOR UPDATE USING (
-  technician_id IN (SELECT id FROM public.technician_profiles WHERE user_id = auth.uid())
+
+GRANT SELECT ON public.profiles, public.technician_profiles, public.customer_addresses,
+  public.bookings, public.repair_estimates, public.estimate_items, public.booking_status_history,
+  public.technician_earnings, public.technician_withdrawals, public.reviews,
+  public.notifications, public.complaints, public.technician_skills TO authenticated;
+GRANT SELECT (id, booking_id, customer_id, amount, payment_type, payment_method,
+  payment_status, created_at, updated_at) ON public.payments TO authenticated;
+GRANT UPDATE (full_name, phone) ON public.profiles TO authenticated;
+CREATE POLICY own_profile ON public.profiles FOR SELECT TO authenticated
+  USING (id = (SELECT auth.uid()) AND is_active);
+CREATE POLICY edit_contact ON public.profiles FOR UPDATE TO authenticated
+  USING (id = (SELECT auth.uid()) AND is_active)
+  WITH CHECK (id = (SELECT auth.uid()) AND is_active AND length(trim(full_name)) > 0);
+
+-- These invoker functions inherit the caller's profile policies.
+CREATE FUNCTION public.current_profile_role() RETURNS public.user_role
+LANGUAGE sql STABLE SECURITY INVOKER SET search_path = '' AS $$
+  SELECT role FROM public.profiles WHERE id = auth.uid() AND is_active
+$$;
+CREATE POLICY technician_self ON public.technician_profiles FOR SELECT TO authenticated
+  USING (user_id = (SELECT auth.uid()) AND public.current_profile_role() = 'technician');
+
+CREATE FUNCTION public.current_technician_id() RETURNS uuid
+LANGUAGE sql STABLE SECURITY INVOKER SET search_path = '' AS $$
+  SELECT id FROM public.technician_profiles WHERE user_id = auth.uid() AND approval_status = 'approved'
+$$;
+REVOKE ALL ON FUNCTION public.current_profile_role(), public.current_technician_id() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.current_profile_role(), public.current_technician_id() TO authenticated;
+
+GRANT INSERT (customer_id, label, address_line1, address_line2, city, state, pincode,
+  latitude, longitude, is_default) ON public.customer_addresses TO authenticated;
+CREATE POLICY own_address ON public.customer_addresses FOR ALL TO authenticated
+  USING (customer_id = (SELECT auth.uid()) AND public.current_profile_role() = 'customer')
+  WITH CHECK (customer_id = (SELECT auth.uid()) AND public.current_profile_role() = 'customer');
+CREATE POLICY visible_bookings ON public.bookings FOR SELECT TO authenticated USING (
+  (customer_id = (SELECT auth.uid()) AND public.current_profile_role() = 'customer')
+  OR technician_id = (SELECT public.current_technician_id())
+  OR (SELECT public.current_profile_role()) = 'admin'
 );
+CREATE POLICY visible_history ON public.booking_status_history FOR SELECT TO authenticated
+  USING (booking_id IN (SELECT id FROM public.bookings));
+CREATE POLICY visible_estimates ON public.repair_estimates FOR SELECT TO authenticated
+  USING (booking_id IN (SELECT id FROM public.bookings));
+CREATE POLICY visible_items ON public.estimate_items FOR SELECT TO authenticated
+  USING (estimate_id IN (SELECT id FROM public.repair_estimates));
+CREATE POLICY own_payments ON public.payments FOR SELECT TO authenticated
+  USING (customer_id = (SELECT auth.uid()) AND public.current_profile_role() = 'customer'
+    AND booking_id IN (SELECT id FROM public.bookings));
+CREATE POLICY own_technician_skills ON public.technician_skills FOR SELECT TO authenticated
+  USING (technician_id = (SELECT public.current_technician_id()));
+CREATE POLICY own_technician_earnings ON public.technician_earnings FOR SELECT TO authenticated
+  USING (technician_id = (SELECT public.current_technician_id()));
+CREATE POLICY own_technician_withdrawals ON public.technician_withdrawals FOR SELECT TO authenticated
+  USING (technician_id = (SELECT public.current_technician_id()));
+CREATE POLICY visible_reviews ON public.reviews FOR SELECT TO authenticated
+  USING (booking_id IN (SELECT id FROM public.bookings));
+CREATE POLICY own_notifications ON public.notifications FOR SELECT TO authenticated
+  USING (user_id = (SELECT auth.uid()) AND public.current_profile_role() IS NOT NULL);
+CREATE POLICY own_complaints ON public.complaints FOR SELECT TO authenticated
+  USING (user_id = (SELECT auth.uid()) AND public.current_profile_role() IS NOT NULL);
+
+-- Create a request and history entry together. Reuse the request UUID on retries.
+CREATE FUNCTION public.request_booking(request_id uuid, service uuid, address uuid,
+  description text, requested_date date, time_slot text) RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+DECLARE
+  caller uuid := auth.uid();
+  fee numeric(10,2);
+  created_id uuid;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE id = caller AND is_active AND role = 'customer')
+    OR NOT EXISTS (SELECT 1 FROM public.customer_addresses WHERE id = address AND customer_id = caller)
+  THEN RAISE EXCEPTION 'Booking unavailable' USING ERRCODE = '42501'; END IF;
+
+  IF request_id IS NULL OR nullif(trim(description), '') IS NULL OR nullif(trim(time_slot), '') IS NULL
+    OR requested_date IS NULL OR requested_date < CURRENT_DATE
+  THEN RAISE EXCEPTION 'Invalid booking details' USING ERRCODE = '22023'; END IF;
+
+  SELECT s.base_inspection_fee INTO fee FROM public.services s
+    JOIN public.appliance_categories c ON c.id = s.category_id
+    WHERE s.id = service AND s.is_active AND c.is_active;
+  IF fee IS NULL THEN RAISE EXCEPTION 'Service unavailable'; END IF;
+
+  INSERT INTO public.bookings (id, booking_ref, customer_id, service_id, address_id,
+    problem_description, preferred_date, preferred_time_slot, inspection_fee, status)
+  VALUES (request_id, 'FXN-' || request_id::text, caller, service, address,
+    description, requested_date, time_slot, fee, 'finding_technician')
+  ON CONFLICT (id) DO NOTHING RETURNING id INTO created_id;
+
+  IF created_id IS NOT NULL THEN
+    INSERT INTO public.booking_status_history (booking_id, status, created_by)
+      VALUES (created_id, 'finding_technician', caller);
+  ELSIF NOT EXISTS (SELECT 1 FROM public.bookings b WHERE b.id = request_id
+    AND b.customer_id = caller AND b.service_id = service AND b.address_id = address
+    AND b.problem_description = description AND b.preferred_date = requested_date
+    AND b.preferred_time_slot = time_slot)
+  THEN RAISE EXCEPTION 'Booking request conflict'; END IF;
+  RETURN request_id;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.request_booking(uuid,uuid,uuid,text,date,text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.request_booking(uuid,uuid,uuid,text,date,text) TO authenticated;
 
 -- Trigger: create profile automatically when auth.user signs up
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER AS $$
 DECLARE
-  assigned_role user_role := 'customer';
+  assigned_role public.user_role := 'customer';
 BEGIN
   IF NEW.raw_user_meta_data->>'role' = 'technician' THEN
     assigned_role := 'technician';
-  ELSIF NEW.raw_user_meta_data->>'role' = 'admin' THEN
-    assigned_role := 'admin';
   END IF;
 
   INSERT INTO public.profiles (id, email, full_name, phone, role)
@@ -313,7 +426,8 @@ BEGIN
 
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
+REVOKE ALL ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
 
 CREATE OR REPLACE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
@@ -326,3 +440,6 @@ VALUES
   ('inspection_cancellation_fee', '50', 'Cancellation charge after technician reaches site'),
   ('service_search_radius_km', '20', 'Discovery radius for nearby technicians')
 ON CONFLICT (key) DO NOTHING;
+
+
+COMMIT;

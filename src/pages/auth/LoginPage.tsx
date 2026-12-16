@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { Wrench, Mail, Lock, ArrowRight, UserCheck, ShieldCheck, HardHat } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { useAuthStore } from '@/stores/authStore';
+import { isDemo } from '@/lib/supabase';
 import type { UserRole } from '@/types/database';
 
 export default function LoginPage() {
@@ -15,13 +16,17 @@ export default function LoginPage() {
   const { signIn, loginAsDemo } = useAuthStore();
   const navigate = useNavigate();
 
+  const { state } = useLocation();
+  const openPortal = (role: UserRole) => {
+    const from = state?.from;
+    const root = '/' + role;
+    const resume = typeof from === 'string' && from.startsWith(root + '/');
+    navigate(resume ? from : root, { replace: true });
+  };
+
   const handleDemoLogin = (role: UserRole) => {
     loginAsDemo(role);
-    switch (role) {
-      case 'admin': navigate('/admin'); break;
-      case 'technician': navigate('/technician'); break;
-      default: navigate('/customer');
-    }
+    openPortal(role);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -38,12 +43,8 @@ export default function LoginPage() {
 
     if (signInError) {
       setError(signInError);
-    } else {
-      switch (role) {
-        case 'admin': navigate('/admin'); break;
-        case 'technician': navigate('/technician'); break;
-        default: navigate('/customer');
-      }
+    } else if (role) {
+      openPortal(role);
     }
   };
 
@@ -102,10 +103,10 @@ export default function LoginPage() {
             <Link to="/auth/register" className="text-electric font-medium hover:underline">Create one</Link>
           </p>
 
-          {/* Quick Demo Switcher */}
+          {isDemo && (
           <div className="mt-6 p-4 rounded-xl bg-electric/5 border border-electric/15">
             <div className="flex items-center justify-between mb-2.5">
-              <span className="text-xs font-semibold uppercase tracking-wider text-electric">Instant Test Access</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-electric">Demo access</span>
               <span className="text-[11px] text-slate">1-Click Sign In</span>
             </div>
             <div className="grid grid-cols-3 gap-2">
@@ -135,6 +136,7 @@ export default function LoginPage() {
               </button>
             </div>
           </div>
+          )}
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             {error && (

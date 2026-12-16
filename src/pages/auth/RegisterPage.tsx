@@ -1,3 +1,4 @@
+import { isDemo } from '@/lib/supabase';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -54,7 +55,7 @@ export default function RegisterPage() {
     setIsLoading(true);
     const role: UserRole = isTechnician ? 'technician' : 'customer';
     const { error } = await signUp(form.email, form.password, form.fullName, role, form.phone);
-    if (!error && isTechnician) {
+    if (isDemo && !error && isTechnician) {
       registerTechnicianApplication({
         fullName: form.fullName,
         email: form.email,
@@ -95,7 +96,7 @@ export default function RegisterPage() {
           <p className="text-sm text-slate mt-2 leading-relaxed">
             {isTechnician
               ? 'Your technician application is now pending administrator verification. Once approved, you can go online and accept nearby jobs.'
-              : 'Your FixNow customer account is ready. You can now book appliance repairs and track technicians live.'}
+              : 'Check your email for any required confirmation before opening your account.'}
           </p>
           <Button className="mt-6" onClick={() => navigate(isTechnician ? '/auth/login' : '/customer')}>
             {isTechnician ? 'Go to Login' : 'Open Customer Dashboard'}

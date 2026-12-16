@@ -9,9 +9,13 @@ export default function CustomerSettingsPage() {
   const [phone, setPhone] = useState(user?.phone || '');
   const [saved, setSaved] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [error, setError] = useState('');
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    updateProfile({ full_name: fullName, phone });
+    setSaved(false);
+    const result = await updateProfile({ full_name: fullName, phone });
+    setError(result.error || '');
+    if (result.error) return;
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);
   };
@@ -29,6 +33,7 @@ export default function CustomerSettingsPage() {
 
       <div className="bg-white rounded-3xl p-6 lg:p-8 border border-border space-y-6">
         <form onSubmit={handleSubmit} className="space-y-4">
+          {error && <p role="alert">{error}</p>}
           <div>
             <label className="block text-xs font-semibold text-charcoal mb-1">Full Name</label>
             <div className="relative">

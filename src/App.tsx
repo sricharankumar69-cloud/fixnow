@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import Portal from '@/components/layout/Portal';
 import { Toaster } from 'react-hot-toast';
 import { useAuthStore } from '@/stores/authStore';
 
 // Landing, Auth & Legal
 import LandingPage from '@/pages/LandingPage';
+import ResetPasswordPage from '@/pages/auth/ResetPasswordPage';
 import LoginPage from '@/pages/auth/LoginPage';
 import RegisterPage from '@/pages/auth/RegisterPage';
 import ForgotPasswordPage from '@/pages/auth/ForgotPasswordPage';
@@ -50,13 +52,14 @@ export default function App() {
   const { initialize } = useAuthStore();
 
   useEffect(() => {
-    initialize();
+    const unsubscribe = initialize();
 
     const loader = document.getElementById('app-loader');
     if (loader) {
       loader.classList.add('fade-out');
       setTimeout(() => loader.remove(), 350);
     }
+    return unsubscribe;
   }, [initialize]);
 
   return (
@@ -66,13 +69,14 @@ export default function App() {
         {/* Public Routes */}
         <Route path="/" element={<LandingPage />} />
         <Route path="/auth/login" element={<LoginPage />} />
+        <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
         <Route path="/auth/register" element={<RegisterPage />} />
         <Route path="/auth/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/privacy" element={<LegalPage type="privacy" />} />
         <Route path="/terms" element={<LegalPage type="terms" />} />
 
         {/* Customer Portal */}
-        <Route path="/customer" element={<CustomerLayout />}>
+        <Route path="/customer" element={<Portal role="customer"><CustomerLayout /></Portal>}>
           <Route index element={<CustomerOverview />} />
           <Route path="book" element={<BookServicePage />} />
           <Route path="bookings" element={<MyBookingsPage />} />
@@ -84,7 +88,7 @@ export default function App() {
         </Route>
 
         {/* Technician Portal */}
-        <Route path="/technician" element={<TechnicianLayout />}>
+        <Route path="/technician" element={<Portal role="technician"><TechnicianLayout /></Portal>}>
           <Route index element={<TechnicianOverview />} />
           <Route path="requests" element={<NewRequestsPage />} />
           <Route path="active" element={<ActiveJobsPage />} />
@@ -96,7 +100,7 @@ export default function App() {
         </Route>
 
         {/* Admin Portal */}
-        <Route path="/admin" element={<AdminLayout />}>
+        <Route path="/admin" element={<Portal role="admin"><AdminLayout /></Portal>}>
           <Route index element={<AdminOverview />} />
           <Route path="approvals" element={<AdminApprovalsPage />} />
           <Route path="bookings" element={<AdminBookingsPage />} />
