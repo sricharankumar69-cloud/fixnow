@@ -1,4 +1,4 @@
-import { CreditCard, CheckCircle2, Receipt, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Receipt, ShieldCheck } from 'lucide-react';
 import { useDataStore } from '@/stores/dataStore';
 
 export default function AdminPaymentsPage() {

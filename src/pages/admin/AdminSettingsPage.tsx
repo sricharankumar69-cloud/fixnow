@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Settings, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 export default function AdminSettingsPage() {

@@ -1,17 +1,5 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import {
-  Wrench,
-  Clock,
-  MapPin,
-  CheckCircle2,
-  AlertTriangle,
-  CreditCard,
-  Star,
-  FileText,
-  ChevronDown,
-  ChevronUp,
-} from 'lucide-react';
+import { CreditCard, Star, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { DemoContact } from '@/components/repair/TechnicianContact';
 import { Modal } from '@/components/ui/Modal';

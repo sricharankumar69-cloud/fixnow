@@ -87,13 +87,15 @@ export function useOperations() {
     }
   }, [])
   useEffect(() => {
-    void refresh()
+    const requests = sequence
+    const initial = window.setTimeout(refresh, 0)
     const sync = () => { if (!document.hidden && !writing.current) void refresh() }
     const timer = window.setInterval(sync, 5000)
     document.addEventListener('visibilitychange', sync)
     window.addEventListener('focus', sync)
     return () => {
-      sequence.current++
+      requests.current++
+      window.clearTimeout(initial)
       window.clearInterval(timer)
       document.removeEventListener('visibilitychange', sync)
       window.removeEventListener('focus', sync)

@@ -1,5 +1,4 @@
 import { Initials } from '@/components/ui/Initials';
-import { UserCheck, Star, ShieldCheck } from 'lucide-react';
 import { useDataStore } from '@/stores/dataStore';
 
 export default function AdminTechniciansPage() {

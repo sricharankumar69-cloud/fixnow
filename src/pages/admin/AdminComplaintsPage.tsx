@@ -1,5 +1,3 @@
-import { AlertTriangle, CheckCircle2 } from 'lucide-react';
-import { useDataStore } from '@/stores/dataStore';
 
 export default function AdminComplaintsPage() {
   const complaints = [

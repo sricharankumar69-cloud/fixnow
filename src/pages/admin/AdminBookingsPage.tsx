@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ClipboardList, Search, Filter } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { useDataStore } from '@/stores/dataStore';
 import { BOOKING_STATUSES } from '@/lib/constants';
 

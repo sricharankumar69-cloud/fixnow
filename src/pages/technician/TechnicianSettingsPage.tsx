@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bell, Lock, Check } from 'lucide-react';
+import { Bell, Check } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 export default function TechnicianSettingsPage() {

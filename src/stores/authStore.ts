@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import toast from 'react-hot-toast';
 import { supabase, isDemo, isSupabaseConfigured } from '@/lib/supabase';
 import type { Profile, UserRole } from '@/types/database';
 
@@ -188,7 +189,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (isSupabaseConfigured()) {
       try {
         const { error } = await supabase.auth.signOut({ scope: 'local' });
-        if (error) return false;
+        if (error) {
+          // Local SIGNED_OUT may already have fired before remote revocation failed.
+          if (get().user) return false;
+          toast.error('Signed out on this device. Server sign-out could not be confirmed.');
+          return true;
+        }
       } catch { return false; }
     }
     localStorage.removeItem(demoKey);

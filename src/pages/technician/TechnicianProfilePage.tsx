@@ -1,6 +1,6 @@
 import { useCurrentTechnician } from './useCurrentTechnician';
 import { useState } from 'react';
-import { User, ShieldCheck, MapPin, Award, Check } from 'lucide-react';
+import { ShieldCheck, Check } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useAuthStore } from '@/stores/authStore';
 

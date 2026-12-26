@@ -1,29 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import {
-  Snowflake,
-  Thermometer,
-  WashingMachine,
-  Monitor,
-  Microwave,
-  Flame,
-  Droplets,
-  Zap,
-  ArrowRight,
-  ArrowLeft,
-  CheckCircle2,
-  Calendar,
-  Clock,
-  MapPin,
-  Upload,
-  AlertCircle,
-  ShieldCheck,
-  Check,
-} from 'lucide-react';
+import { Snowflake, Thermometer, WashingMachine, Monitor, Microwave, Flame, Droplets, Zap, ArrowRight, ArrowLeft, CheckCircle2, MapPin, Upload, ShieldCheck, Check } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useDataStore } from '@/stores/dataStore';
 import { InstantInspection, useVisitTime } from '@/components/repair/InstantInspection';
+import { dateKey } from '@/components/repair/model';
 import { TIME_SLOTS } from '@/lib/constants';
 
 const categoryIcons: Record<string, React.FC<{ className?: string }>> = {
@@ -74,14 +56,6 @@ export default function BookServicePage() {
   const [newAddressLine, setNewAddressLine] = useState(initialLocation);
   const [newCity, setNewCity] = useState('Bengaluru');
   const [newPincode, setNewPincode] = useState('560038');
-
-  useEffect(() => {
-    if (matchedCat) {
-      setSelectedCategory(matchedCat.id);
-      const srv = services.find((s) => s.category_id === matchedCat.id);
-      if (srv) setSelectedService(srv.id);
-    }
-  }, [matchedCat, services]);
 
   const filteredServices = services.filter((s) => s.category_id === selectedCategory);
   const activeServiceObj = services.find((s) => s.id === selectedService);
@@ -541,7 +515,7 @@ export default function BookServicePage() {
                   id="visit-date"
                   disabled={instant}
                   type="date"
-                  min={new Date().toISOString().split('T')[0]}
+                  min={dateKey(0)}
                   value={preferredDate}
                   onChange={(e) => setPreferredDate(e.target.value)}
                   className="w-full p-3.5 rounded-2xl border border-border bg-white text-sm focus:outline-none focus:ring-2 focus:ring-electric/20 focus:border-electric"

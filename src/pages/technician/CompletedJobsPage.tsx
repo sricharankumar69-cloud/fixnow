@@ -1,5 +1,5 @@
 import { useCurrentTechnician } from './useCurrentTechnician';
-import { CheckCircle2, Calendar, Star } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { useDataStore } from '@/stores/dataStore';
 
 export default function CompletedJobsPage() {

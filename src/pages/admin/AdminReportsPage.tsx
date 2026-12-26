@@ -1,9 +1,9 @@
-import { BarChart3, TrendingUp, Calendar, Download } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useDataStore } from '@/stores/dataStore';
 
 export default function AdminReportsPage() {
-  const { payments, bookings, platformCommission } = useDataStore();
+  const { payments, platformCommission } = useDataStore();
 
   const totalGMV = payments.reduce((sum, p) => sum + p.amount, 0) + 12500;
   const platformRevenue = Math.round((totalGMV * platformCommission) / 100);

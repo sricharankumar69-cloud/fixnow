@@ -1,6 +1,3 @@
-import { useState } from 'react';
-import { Layers, DollarSign, Plus } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
 import { useDataStore } from '@/stores/dataStore';
 
 export default function AdminServicesPricingPage() {

@@ -1,4 +1,4 @@
-import { Star, MessageSquare } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { useDataStore } from '@/stores/dataStore';
 
 export default function ReviewsPage() {

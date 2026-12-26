@@ -1,9 +1,7 @@
 import { Initials } from '@/components/ui/Initials';
-import { Users, Mail, Phone, Calendar } from 'lucide-react';
 import { DEMO_PROFILES } from '@/stores/authStore';
 
-export default function AdminCustomersPage() {
-  const customers = [
+const customers = [
     DEMO_PROFILES.customer,
     {
       id: 'cust-2',
@@ -25,8 +23,9 @@ export default function AdminCustomersPage() {
       created_at: new Date(Date.now() - 86400000 * 30).toISOString(),
       updated_at: new Date().toISOString(),
     },
-  ];
+];
 
+export default function AdminCustomersPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-12">
       <div>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MapPin, Plus, Trash2, CheckCircle2 } from 'lucide-react';
+import { MapPin, Plus, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { useDataStore } from '@/stores/dataStore';
@@ -10,7 +10,7 @@ export default function SavedAddressesPage() {
   const [label, setLabel] = useState('Home');
   const [line1, setLine1] = useState('');
   const [city, setCity] = useState('Bengaluru');
-  const [state, setState] = useState('Karnataka');
+  const state = 'Karnataka';
   const [pincode, setPincode] = useState('560038');
 
   const handleSubmit = (e: React.FormEvent) => {

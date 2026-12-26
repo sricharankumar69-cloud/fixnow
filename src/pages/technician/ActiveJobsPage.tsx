@@ -1,19 +1,6 @@
 import { useCurrentTechnician } from './useCurrentTechnician';
 import { useState } from 'react';
-import { motion } from 'motion/react';
-import {
-  MapPin,
-  Phone,
-  Navigation,
-  CheckCircle2,
-  AlertCircle,
-  Plus,
-  Trash2,
-  Camera,
-  FileText,
-  Clock,
-  Wrench,
-} from 'lucide-react';
+import { Navigation, CheckCircle2, Plus, Trash2, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { useDataStore } from '@/stores/dataStore';

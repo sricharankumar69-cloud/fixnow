@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Percent, ShieldAlert, Check } from 'lucide-react';
+import { Percent, Check } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useDataStore } from '@/stores/dataStore';
 

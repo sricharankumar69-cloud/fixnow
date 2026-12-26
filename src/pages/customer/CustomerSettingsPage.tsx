@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { User, Phone, Mail, Shield, Check } from 'lucide-react';
+import { User, Phone, Mail, Check } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useAuthStore } from '@/stores/authStore';
 
@@ -39,7 +39,7 @@ export default function CustomerSettingsPage() {
             <div className="relative">
               <User className="w-4 h-4 text-slate absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
-                id="full-name"
+                id="full-name" maxLength={120}
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
@@ -68,7 +68,7 @@ export default function CustomerSettingsPage() {
             <div className="relative">
               <Phone className="w-4 h-4 text-slate absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
-                id="phone"
+                id="phone" maxLength={32}
                 type="text"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
