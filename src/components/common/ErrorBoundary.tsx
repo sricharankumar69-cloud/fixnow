@@ -1,4 +1,4 @@
-import { Component, ErrorInfo, ReactNode } from 'react';
+import { Component, ReactNode } from 'react';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 
 interface Props {
@@ -7,21 +7,15 @@ interface Props {
 
 interface State {
   hasError: boolean;
-  errorMessage: string;
 }
 
 export class ErrorBoundary extends Component<Props, State> {
   public state: State = {
     hasError: false,
-    errorMessage: '',
   };
 
-  public static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, errorMessage: error.message || 'An unexpected error occurred.' };
-  }
-
-  public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('FixNow ErrorBoundary caught an error:', error, errorInfo);
+  public static getDerivedStateFromError(): State {
+    return { hasError: true };
   }
 
   private handleReload = () => {
@@ -38,7 +32,7 @@ export class ErrorBoundary extends Component<Props, State> {
             </div>
             <h1 className="text-xl font-bold text-charcoal font-heading">Something went wrong</h1>
             <p className="text-sm text-slate leading-relaxed">
-              {this.state.errorMessage}
+              We couldn’t load this page. Check your connection and return home to try again.
             </p>
             <button
               onClick={this.handleReload}

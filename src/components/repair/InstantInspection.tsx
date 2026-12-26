@@ -4,10 +4,6 @@ import { dateKey, slots } from './model'
 
 export const INSTANT = 'Instant inspection'
 
-const indiaDate = new Intl.DateTimeFormat('sv-SE', {
-  timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
-})
-
 // Keep the customer's scheduled choices intact while they try the instant option.
 export function useVisitTime() {
   const [scheduledDay, setDay] = useState(() => dateKey(1))
@@ -15,7 +11,7 @@ export function useVisitTime() {
   const [instant, setInstant] = useState(false)
   return {
     instant,
-    when: instant ? indiaDate.format(new Date()) : scheduledDay,
+    when: instant ? dateKey(0) : scheduledDay,
     slot: instant ? INSTANT : window,
     toggle: () => setInstant(value => !value),
     date: (value: string) => { setInstant(false); setDay(value) },

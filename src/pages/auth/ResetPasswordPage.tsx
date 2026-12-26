@@ -10,6 +10,7 @@ export default function ResetPasswordPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [changed, setChanged] = useState(false);
   const navigate = useNavigate();
 
   async function save(event: React.FormEvent) {
@@ -17,12 +18,19 @@ export default function ResetPasswordPage() {
     if (!recovering || saving) return;
     setSaving(true);
     try {
-      const result = await supabase.auth.updateUser({ password });
-      if (result.error) {
-        setError(result.error.message);
+      if (!changed) {
+        const result = await supabase.auth.updateUser({ password });
+        if (result.error) {
+          setError('Could not update your password. Check the link and password requirements.');
+          return;
+        }
+        setChanged(true);
+        setPassword('');
+      }
+      if (!await signOut()) {
+        setError('Password changed, but you are still signed in. Reconnect and retry sign out.');
         return;
       }
-      await signOut();
       navigate('/auth/login', { replace: true });
     } catch {
       setError('Unable to update the password. Please try again.');
@@ -37,10 +45,10 @@ export default function ResetPasswordPage() {
       <h1>Reset password</h1>
       {recovering ? (
         <form onSubmit={save}>
-          <Input label="New password" type="password" autoComplete="new-password"
-            required minLength={8} value={password} onChange={e => setPassword(e.target.value)} />
+          {!changed && <Input label="New password" type="password" autoComplete="new-password"
+            required minLength={8} value={password} onChange={e => setPassword(e.target.value)} />}
           {error && <p role="alert">{error}</p>}
-          <Button type="submit" isLoading={saving}>Update password</Button>
+          <Button type="submit" isLoading={saving}>{changed ? 'Retry sign out' : 'Update password'}</Button>
         </form>
       ) : (
         <Link to="/auth/forgot-password">Request a new recovery link</Link>

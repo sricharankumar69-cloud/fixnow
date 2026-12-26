@@ -27,7 +27,7 @@ DECLARE
 BEGIN
   PERFORM set_config('request.jwt.claim.sub',customer,true);
   PERFORM public.request_booking(job,(SELECT id FROM public.services WHERE slug='test-visit'),
-    (SELECT id FROM public.customer_addresses LIMIT 1),'Test',CURRENT_DATE+1,'Afternoon');
+    (SELECT id FROM public.customer_addresses LIMIT 1),'Test',CURRENT_DATE+1,'14:00 - 15:00');
   ASSERT public.team_board()='[]';
   PERFORM set_config('request.jwt.claim.sub',worker,true);
   SELECT id INTO tech FROM public.technician_profiles;
@@ -112,7 +112,7 @@ BEGIN
   -- A second visit exercises a completed repair and both sides of the cash handoff.
   job := gen_random_uuid();
   PERFORM public.request_booking(job,(SELECT id FROM public.services WHERE slug='test-visit'),
-    (SELECT id FROM public.customer_addresses LIMIT 1),'Test',CURRENT_DATE+1,'Morning');
+    (SELECT id FROM public.customer_addresses LIMIT 1),'Test',CURRENT_DATE+1,'09:00 - 10:00');
   PERFORM set_config('request.jwt.claim.sub',manager,true);
   PERFORM public.visit_action(job,0,'assign',jsonb_build_object('technician',tech));
   PERFORM set_config('request.jwt.claim.sub',worker,true);

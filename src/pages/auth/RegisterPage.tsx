@@ -57,7 +57,7 @@ export default function RegisterPage() {
     const role: UserRole = isTechnician ? 'technician' : 'customer';
     const { error } = await signUp(form.email, form.password, form.fullName, role, form.phone, isTechnician ? {
       bio: form.bio.trim(), experience_years: Number(form.experienceYears), service_radius_km: Number(form.serviceRadiusKm),
-    } : undefined);
+    } : undefined).catch(() => ({ error: 'Unable to connect. Please try again.' }));
     if (isDemo && !error && isTechnician) {
       registerTechnicianApplication({
         fullName: form.fullName,
@@ -194,6 +194,7 @@ export default function RegisterPage() {
               icon={<User className="w-4 h-4" />}
               placeholder="Enter your full name"
               value={form.fullName}
+              maxLength={120}
               onChange={(e) => setForm({ ...form, fullName: e.target.value })}
               error={errors.fullName}
             />
@@ -213,6 +214,7 @@ export default function RegisterPage() {
               icon={<Phone className="w-4 h-4" />}
               placeholder="10-digit mobile number"
               value={form.phone}
+              maxLength={32}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
               error={errors.phone}
             />

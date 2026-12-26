@@ -47,7 +47,7 @@ interface AuthState {
   signUp: (email: string, password: string, fullName: string, role: UserRole, phone?: string, application?: { bio: string; experience_years: number; service_radius_km: number }) => Promise<{ error: string | null }>;
   signIn: (email: string, password: string) => Promise<{ error: string | null; role?: UserRole }>;
   loginAsDemo: (role: UserRole) => void;
-  signOut: () => Promise<void>;
+  signOut: () => Promise<boolean>;
   updateProfile: (updates: Pick<Profile, 'full_name' | 'phone'>) => Promise<{ error: string | null }>;
 }
 
@@ -65,7 +65,7 @@ async function verifiedProfile(id: string) {
   const { data, error } = await supabase.auth.getUser();
   if (error || data.user?.id !== id) return null;
   const { data: profile } = await supabase.from('profiles').select('*').eq('id', id).single();
-  return validProfile(profile) ? profile : null;
+  return validProfile(profile) && profile.id === id ? profile : null;
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
@@ -148,7 +148,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       password,
       options: { data: { ...application, full_name: fullName, role, phone } },
     });
-    if (error) return { error: error.message };
+    if (error) return { error: 'Registration could not be completed. Check your details and try again.' };
     if (data.user) {
       return { error: null };
     }
@@ -172,7 +172,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
 
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return { error: error.message };
+    if (error) return { error: 'Sign-in failed. Check your email and password or try again later.' };
     const version = ++sessionVersion;
     const profile = data.user ? await verifiedProfile(data.user.id).catch(() => null) : null;
     if (!profile || sessionVersion !== version) {
@@ -185,9 +185,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   signOut: async () => {
     sessionVersion++;
+    if (isSupabaseConfigured()) {
+      try {
+        const { error } = await supabase.auth.signOut({ scope: 'local' });
+        if (error) return false;
+      } catch { return false; }
+    }
     localStorage.removeItem(demoKey);
     set(signedOut);
-    if (isSupabaseConfigured()) await supabase.auth.signOut({ scope: 'local' });
+    return true;
   },
 
   updateProfile: async ({ full_name, phone }) => {

@@ -28,7 +28,7 @@ export default function ForgotPasswordPage() {
           redirectTo: `${window.location.origin}/auth/reset-password`,
         });
         if (resetError) {
-          setError(resetError.message);
+          setError('Could not request a reset link. Please try again later.');
           setIsLoading(false);
           return;
         }

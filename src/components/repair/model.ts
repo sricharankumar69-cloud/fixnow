@@ -78,15 +78,14 @@ export const steps = [
 ] as const satisfies readonly (readonly [BookingStatus, string])[]
 export const stage = (s: BookingStatus) => steps.findIndex(([id]) => s === id)
 export const label = (s: BookingStatus) => steps[stage(s)]?.[1] ?? 'Cancelled'
-export function day(offset: number) {
-  const d = new Date()
-  d.setDate(d.getDate() + offset)
-  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', weekday: 'short' })
-}
-
+const indiaDate = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
+})
 export function dateKey(offset: number) {
-  const date = new Date()
-  date.setDate(date.getDate() + offset)
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  return [date.getFullYear(), month, String(date.getDate()).padStart(2, '0')].join('-')
+  return indiaDate.format(Date.now() + offset * 86400000)
+}
+export function day(offset: number) {
+  return new Date(dateKey(offset) + 'T12:00:00+05:30').toLocaleDateString('en-IN', {
+    timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', weekday: 'short',
+  })
 }

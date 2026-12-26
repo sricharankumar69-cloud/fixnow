@@ -43,7 +43,8 @@ export default function LoginPage() {
 
     setIsLoading(true);
     setError('');
-    const { error: signInError, role } = await signIn(email, password);
+    const { error: signInError, role } = await signIn(email, password)
+      .catch(() => ({ error: 'Unable to connect. Please try again.', role: undefined }));
     setIsLoading(false);
 
     if (signInError) {

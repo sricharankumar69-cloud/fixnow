@@ -30,10 +30,10 @@ export function VisitAddressForm({ save, cancel }: {
         setBusy(false)
       }
     }}>
-      <label className="field">Address label<input name="label" defaultValue="Home" required /></label>
-      <label className="field">Street address<input name="address_line1" autoComplete="street-address" required /></label>
-      <label className="field">City<input name="city" autoComplete="address-level2" required /></label>
-      <label className="field">State<input name="state" autoComplete="address-level1" required /></label>
+      <label className="field">Address label<input name="label" defaultValue="Home" maxLength={50} required /></label>
+      <label className="field">Street address<input name="address_line1" autoComplete="street-address" maxLength={300} required /></label>
+      <label className="field">City<input name="city" autoComplete="address-level2" maxLength={100} required /></label>
+      <label className="field">State<input name="state" autoComplete="address-level1" maxLength={100} required /></label>
       <label className="field">PIN code
         <input name="pincode" inputMode="numeric" autoComplete="postal-code" pattern="[0-9]{6}" required />
       </label>

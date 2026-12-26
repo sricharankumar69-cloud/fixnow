@@ -29,10 +29,17 @@ BEGIN
   ASSERT NOT has_table_privilege('public.bookings','UPDATE');
   UPDATE public.profiles SET full_name = 'Test customer' WHERE id = auth.uid();
   ASSERT FOUND;
+  BEGIN
+    PERFORM public.request_booking(gen_random_uuid(),'20000000-0000-4000-8000-000000000001',
+      '30000000-0000-4000-8000-000000000001','Fixture',CURRENT_DATE+1,'Unavailable slot');
+    ASSERT false;
+  EXCEPTION WHEN invalid_parameter_value THEN NULL;
+  END;
+  ASSERT NOT EXISTS (SELECT FROM public.bookings);
   FOR attempt IN 1..2 LOOP
     PERFORM public.request_booking('40000000-0000-4000-8000-000000000001',
       '20000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001',
-      'Fixture',CURRENT_DATE + 1,'Morning');
+      'Fixture',CURRENT_DATE + 1,'09:00 - 10:00');
   END LOOP;
   ASSERT (SELECT count(*) FROM public.booking_status_history) = 1;
   ASSERT (SELECT count(*) FROM public.bookings) = 1;
@@ -42,12 +49,12 @@ BEGIN
   BEGIN
     PERFORM public.request_booking('40000000-0000-4000-8000-000000000001',
       '20000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001',
-      'Fixture',CURRENT_DATE + 1,'Afternoon');
+      'Fixture',CURRENT_DATE + 1,'14:00 - 15:00');
     RAISE EXCEPTION 'Expected a booking conflict';
   EXCEPTION WHEN raise_exception THEN
     ASSERT SQLERRM = 'Booking request conflict';
   END;
-  ASSERT (SELECT preferred_time_slot FROM public.bookings) = 'Morning';
+  ASSERT (SELECT preferred_time_slot FROM public.bookings) = '09:00 - 10:00';
   ASSERT (SELECT count(*) FROM public.booking_status_history) = 1;
 END $$;
 
@@ -59,7 +66,7 @@ BEGIN
   ASSERT NOT EXISTS (SELECT FROM public.customer_addresses);
   BEGIN
     PERFORM public.request_booking(gen_random_uuid(),'20000000-0000-4000-8000-000000000001',
-      '30000000-0000-4000-8000-000000000001','Fixture',CURRENT_DATE + 1,'Morning');
+      '30000000-0000-4000-8000-000000000001','Fixture',CURRENT_DATE + 1,'09:00 - 10:00');
     RAISE EXCEPTION 'Expected ownership check';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;

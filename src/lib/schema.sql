@@ -32,8 +32,8 @@ CREATE TYPE complaint_status_enum AS ENUM ('open', 'in_progress', 'resolved', 'c
 CREATE TABLE IF NOT EXISTS public.profiles (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   email TEXT UNIQUE NOT NULL,
-  full_name TEXT NOT NULL,
-  phone TEXT,
+  full_name TEXT NOT NULL CHECK (length(trim(full_name)) BETWEEN 1 AND 120),
+  phone TEXT CHECK (length(phone) <= 32),
   avatar_url TEXT,
   role user_role DEFAULT 'customer' NOT NULL,
   is_active BOOLEAN DEFAULT TRUE NOT NULL,
@@ -45,12 +45,12 @@ CREATE TABLE IF NOT EXISTS public.profiles (
 CREATE TABLE IF NOT EXISTS public.customer_addresses (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   customer_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
-  label TEXT NOT NULL DEFAULT 'Home',
-  address_line1 TEXT NOT NULL,
-  address_line2 TEXT,
-  city TEXT NOT NULL,
-  state TEXT NOT NULL,
-  pincode TEXT NOT NULL,
+  label TEXT NOT NULL DEFAULT 'Home' CHECK (length(trim(label)) BETWEEN 1 AND 50),
+  address_line1 TEXT NOT NULL CHECK (length(trim(address_line1)) BETWEEN 1 AND 300),
+  address_line2 TEXT CHECK (length(address_line2) <= 300),
+  city TEXT NOT NULL CHECK (length(trim(city)) BETWEEN 1 AND 100),
+  state TEXT NOT NULL CHECK (length(trim(state)) BETWEEN 1 AND 100),
+  pincode TEXT NOT NULL CHECK (pincode ~ '^[0-9]{6}$'),
   latitude DOUBLE PRECISION,
   longitude DOUBLE PRECISION,
   is_default BOOLEAN DEFAULT FALSE NOT NULL,
@@ -371,8 +371,12 @@ BEGIN
     OR NOT EXISTS (SELECT 1 FROM public.customer_addresses WHERE id = address AND customer_id = caller)
   THEN RAISE EXCEPTION 'Booking unavailable' USING ERRCODE = '42501'; END IF;
 
-  IF request_id IS NULL OR nullif(trim(description), '') IS NULL OR nullif(trim(time_slot), '') IS NULL
-    OR requested_date IS NULL OR requested_date < CURRENT_DATE
+  IF request_id IS NULL OR nullif(trim(description), '') IS NULL OR length(description)>500
+    OR requested_date IS NULL OR requested_date < (now() AT TIME ZONE 'Asia/Kolkata')::date
+    OR time_slot IS NULL OR time_slot NOT IN (
+      'Instant inspection','09:00 - 10:00','10:00 - 11:00','11:00 - 12:00','12:00 - 13:00',
+      '14:00 - 15:00','15:00 - 16:00','16:00 - 17:00','17:00 - 18:00')
+    OR (time_slot='Instant inspection' AND requested_date<>(now() AT TIME ZONE 'Asia/Kolkata')::date)
   THEN RAISE EXCEPTION 'Invalid booking details' USING ERRCODE = '22023'; END IF;
 
   SELECT s.base_inspection_fee INTO fee FROM public.services s

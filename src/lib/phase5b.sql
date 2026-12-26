@@ -224,7 +224,7 @@ BEGIN
       -- existing readers can see it. Later profile and catalogue edits must not rewrite it.
       SELECT jsonb_build_object(
         'ref',b.booking_ref,'confirmed',b.confirmed_at,'customer',c.full_name,
-        'technician',tp.reviewed_name,'service',s.name,'diagnosis',quote.diagnosis,'total',reported,
+        'technician',coalesce(tp.reviewed_name,'Technician'),'service',s.name,'diagnosis',quote.diagnosis,'total',reported,
         'items',(SELECT jsonb_agg(jsonb_build_object('description',i.description,
           'quantity',i.quantity,'price',i.unit_price) ORDER BY i.created_at,i.id)
           FROM public.estimate_items i WHERE i.estimate_id=quote.id))
