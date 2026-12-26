@@ -21,6 +21,7 @@ DECLARE
   other_user text := '51000000-0000-4000-8000-000000000004';
   tech uuid;
   job uuid := gen_random_uuid();
+  saved jsonb;
   estimate jsonb := '{"note":"Replace part","items":[{"description":"Parts","quantity":2,"price":100.25,"kind":"spare_part"}]}';
 BEGIN
   PERFORM set_config('request.jwt.claim.sub',customer,true);
@@ -108,6 +109,7 @@ BEGIN
   EXCEPTION WHEN raise_exception THEN ASSERT SQLERRM='Action unavailable'; END;
   PERFORM set_config('request.jwt.claim.sub',customer,true);
   ASSERT (SELECT payment_status FROM public.payments WHERE booking_id=job)='pending';
+  ASSERT (SELECT cash_receipt IS NULL FROM public.bookings WHERE id=job);
   PERFORM public.visit_action(job,10,'dispute','{"note":"Review the receipt"}');
   BEGIN
     PERFORM public.visit_action(job,11,'confirm','{"amount":399.50}');
@@ -120,5 +122,15 @@ BEGIN
   ASSERT (SELECT status FROM public.bookings WHERE id=job)='completed';
   ASSERT (SELECT count(*) FROM public.payments WHERE booking_id=job AND payment_status='completed'
     AND payment_method='cash' AND amount=399.50)=1;
+  SELECT cash_receipt INTO STRICT saved FROM public.bookings WHERE id=job;
+  ASSERT (saved->>'total')::numeric = 399.50 AND jsonb_array_length(saved->'items') = 2;
+  ASSERT NOT has_column_privilege('public.bookings','cash_receipt','UPDATE');
+  UPDATE public.profiles SET full_name='Changed name' WHERE id=auth.uid();
+  ASSERT (SELECT r->'receipt'=saved FROM jsonb_array_elements(public.visit_board()->'visits') r
+    WHERE r->>'id'=job::text);
+  PERFORM set_config('request.jwt.claim.sub',other_user,true);
+  ASSERT NOT EXISTS (SELECT FROM public.bookings WHERE id=job);
+  ASSERT NOT EXISTS (SELECT FROM jsonb_array_elements(public.visit_board()->'visits') r
+    WHERE r->>'id'=job::text);
 END $$;
 ROLLBACK;

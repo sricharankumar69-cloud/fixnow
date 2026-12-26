@@ -4,19 +4,25 @@ import { BOOKING_STATUSES } from '@/lib/constants'
 import type { BookingStatus } from '@/types/database'
 
 type RecordVersion = { id: string; revision: number }
+type ReceiptLine = { description: string; quantity: number; price: number }
+type CashReceipt = {
+  ref: string; confirmed: string; customer: string; technician: string; service: string
+  diagnosis: string; total: number; items: ReceiptLine[]
+}
 export type Technician = RecordVersion & {
   name: string; email: string; phone: string | null; experience: number; radius: number
   bio: string | null; online: boolean; status: 'pending' | 'approved' | 'rejected' | 'suspended'
   note: string | null; reviewed: string | null
 }
 export type Visit = RecordVersion & {
+  receipt: CashReceipt | null
   ref: string; status: BookingStatus; date: string; slot: string; service: string | null
   problem: string; slug: string | null; inspection: number
   accepted: string | null; finished: string | null; collected: string | null; confirmed: string | null
   contact: { customer: string; technician: string | null; city: string; address: string | null; phone: string | null }
   estimate: null | {
     diagnosis: string; total: number; status: 'pending' | 'approved' | 'rejected'
-    items: { description: string; quantity: number; price: number; kind: string }[]
+    items: (ReceiptLine & { kind: string })[]
   }
   cases: { status: string; text: string; resolution: string | null }[]
   events: { status: BookingStatus; text: string | null; at: string }[] | null
@@ -38,19 +44,20 @@ export function status(v: Visit) {
 }
 
 export function receipt(visit: Visit) {
-  const estimate = visit.estimate
-  if (!visit.confirmed || !estimate || disputed(visit)) return
+  const saved = visit.receipt
+  if (!saved || disputed(visit)) return
+  const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim()
   const content = [
-    'FixNow | Cash service receipt', visit.ref, stamp(visit.confirmed),
-    'Customer: ' + visit.contact.customer, 'Technician: ' + visit.contact.technician,
-    visit.service ?? 'Appliance repair', 'Diagnosis: ' + estimate.diagnosis, '',
-    ...estimate.items.map(line => line.description + ' · ' + line.quantity + ' × ' + money(line.price)),
-    '', 'Cash paid directly to technician: ' + money(estimate.total),
+    'FixNow | Cash service receipt', saved.ref, stamp(saved.confirmed),
+    'Customer: ' + oneLine(saved.customer), 'Technician: ' + oneLine(saved.technician),
+    oneLine(saved.service), 'Diagnosis: ' + oneLine(saved.diagnosis), '',
+    ...saved.items.map(line => oneLine(line.description) + ' · ' + line.quantity + ' × ' + money(line.price)),
+    '', 'Cash paid directly to technician: ' + money(saved.total),
     'Service completed and cash confirmed by customer.',
   ].join('\r\n')
   const link = document.createElement('a')
   link.href = URL.createObjectURL(new Blob(['\uFEFF', content], { type: 'text/plain;charset=utf-8' }))
-  link.download = 'FixNow-' + visit.ref + '.txt'
+  link.download = 'FixNow-' + saved.ref + '.txt'
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }

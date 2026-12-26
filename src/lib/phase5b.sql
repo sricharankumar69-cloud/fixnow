@@ -10,6 +10,8 @@ ALTER TABLE public.bookings
   ADD COLUMN finished_at timestamptz,
   ADD COLUMN collected_at timestamptz,
   ADD COLUMN confirmed_at timestamptz,
+  ADD COLUMN cash_receipt jsonb,
+  ADD CONSTRAINT receipt_on_confirmation CHECK ((cash_receipt IS NULL) = (confirmed_at IS NULL)),
   ADD COLUMN revision integer NOT NULL DEFAULT 0,
   ADD CONSTRAINT visit_order CHECK (
     (accepted_at IS NULL OR technician_id IS NOT NULL) AND
@@ -201,12 +203,26 @@ BEGIN
           AND payment_status='pending' AND amount=reported;
       IF NOT FOUND THEN RAISE EXCEPTION 'Cash not recorded'; END IF;
       b.confirmed_at := now(); b.status := 'completed'; event := 'Customer confirmed cash and service';
+      -- Save the exact receipt in the confirmation transaction. Only the booking's
+      -- existing readers can see it. Later profile and catalogue edits must not rewrite it.
+      SELECT jsonb_build_object(
+        'ref',b.booking_ref,'confirmed',b.confirmed_at,'customer',c.full_name,
+        'technician',p.full_name,'service',s.name,'diagnosis',quote.diagnosis,'total',reported,
+        'items',(SELECT jsonb_agg(jsonb_build_object('description',i.description,
+          'quantity',i.quantity,'price',i.unit_price) ORDER BY i.created_at,i.id)
+          FROM public.estimate_items i WHERE i.estimate_id=quote.id))
+      INTO STRICT b.cash_receipt
+      FROM public.profiles c
+      JOIN public.technician_profiles tp ON tp.id=b.technician_id
+      JOIN public.profiles p ON p.id=tp.user_id
+      JOIN public.services s ON s.id=b.service_id
+      WHERE c.id=b.customer_id;
     END IF;
   ELSE RAISE EXCEPTION 'Action unavailable'; END IF;
 
   UPDATE public.bookings SET status=b.status, technician_id=b.technician_id,accepted_at=b.accepted_at,
     cancelled_by=b.cancelled_by,finished_at=b.finished_at,collected_at=b.collected_at,confirmed_at=b.confirmed_at,
-    revision=revision+1,updated_at=now() WHERE id=visit;
+    cash_receipt=b.cash_receipt,revision=revision+1,updated_at=now() WHERE id=visit;
   INSERT INTO public.booking_status_history(booking_id,status,notes,created_by) VALUES(visit,b.status,event,actor);
 END $$;
 
@@ -246,7 +262,7 @@ CREATE FUNCTION public.visit_board() RETURNS jsonb
 LANGUAGE sql STABLE SECURITY INVOKER SET search_path='' AS $$
   SELECT jsonb_build_object('team',public.team_board(),'visits',coalesce((
     SELECT jsonb_agg(jsonb_build_object(
-      'id',b.id,'ref',b.booking_ref,'revision',b.revision,'status',b.status,
+      'id',b.id,'ref',b.booking_ref,'revision',b.revision,'status',b.status,'receipt',b.cash_receipt,
       'date',b.preferred_date,'slot',b.preferred_time_slot,'problem',b.problem_description,
       'accepted',b.accepted_at,'finished',b.finished_at,'collected',b.collected_at,'confirmed',b.confirmed_at,
       'service',s.name,'slug',c.slug,'inspection',b.inspection_fee,'contact',public.visit_contact(b.id),

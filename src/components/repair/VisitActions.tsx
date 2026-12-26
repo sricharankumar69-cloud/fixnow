@@ -137,7 +137,7 @@ export function VisitActions({ visit: v, role, team, act }: {
           : <p>{v.collected ? 'Waiting for the customer to confirm cash and service.' :
             'Repair finished. Pay the technician directly in cash.'}</p>}
       </>}
-      {v.confirmed && <button className="primary" onClick={() => receipt(v)}>Download receipt</button>}
+      {v.receipt && <button className="primary" onClick={() => receipt(v)}>Download receipt</button>}
     </>}
     {v.cases.map((item, i) => <section className="surface pad stack" key={i}>
       <h3>Dispute · {item.status.replace('_',' ')}</h3>
