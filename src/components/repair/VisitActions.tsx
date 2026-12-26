@@ -93,7 +93,8 @@ export function VisitActions({ visit: v, role, team, act }: {
     <p>{v.problem}</p>
     <p>{v.date} · {v.slot === INSTANT ? <strong className="instant-label">{INSTANT}</strong> : v.slot + ' IST'} · {v.contact.address || v.contact.city}</p>
     <p>Customer · {v.contact.customer} {v.contact.phone}</p>
-    {v.contact.technician && <p>Technician · {v.contact.technician}</p>}
+    {customer && offer && <small>Contact details will appear when the technician accepts.</small>}
+    {!customer && v.contact.technician && <p>Technician · {v.contact.technician}</p>}
     {quote && <section className="surface stack pad">
       <h3>Estimate · {quote.status}</h3>
       <p>{quote.diagnosis}</p>

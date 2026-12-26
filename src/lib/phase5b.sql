@@ -4,6 +4,9 @@ ALTER TABLE public.technician_profiles
   ADD COLUMN reviewed_by uuid REFERENCES public.profiles(id),
   ADD COLUMN reviewed_at timestamptz,
   ADD COLUMN review_note text,
+  ADD COLUMN reviewed_name text,
+  ADD COLUMN reviewed_phone text,
+  ADD COLUMN public_specialty text,
   ADD COLUMN revision integer NOT NULL DEFAULT 0;
 ALTER TABLE public.bookings
   ADD COLUMN accepted_at timestamptz,
@@ -43,12 +46,14 @@ END $$;
 CREATE TRIGGER save_technician_application AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION public.technician_application();
 
-CREATE FUNCTION public.team_action(person uuid, expected integer, operation text, note text DEFAULT '', verified boolean DEFAULT false)
+CREATE FUNCTION public.team_action(person uuid, expected integer, operation text, note text DEFAULT '',
+  verified boolean DEFAULT false, review jsonb DEFAULT NULL)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 DECLARE
   actor uuid := auth.uid();
   who public.user_role;
   t public.technician_profiles;
+  applicant public.profiles;
 BEGIN
   SELECT role INTO who FROM public.profiles WHERE id=actor AND is_active FOR SHARE;
   IF who IS NULL THEN RAISE EXCEPTION 'Sign in required'; END IF;
@@ -58,14 +63,25 @@ BEGIN
     AND operation IN ('available','offline') THEN
     UPDATE public.technician_profiles SET is_online=operation='available',
       revision=revision+1, updated_at=now() WHERE id=person;
-  ELSIF who='admin' AND actor<>t.user_id AND (operation<>'approve' OR verified IS TRUE) AND length(trim(note)) BETWEEN 3 AND 500 AND (
+  ELSIF who='admin' AND actor<>t.user_id AND length(trim(note)) BETWEEN 3 AND 500 AND (
     (operation IN ('approve','reject') AND t.approval_status IN ('pending','suspended','rejected')) OR
-    (operation='suspend' AND t.approval_status='approved')) THEN
+    (operation IN ('suspend','recheck') AND t.approval_status='approved')) THEN
+    -- Publish only the identity and short specialty the administrator actually reviewed.
+    IF operation IN ('approve','recheck') THEN
+      SELECT * INTO applicant FROM public.profiles
+        WHERE id=t.user_id AND is_active AND role='technician' FOR SHARE;
+      IF NOT FOUND OR verified IS NOT TRUE OR review->>'name' IS DISTINCT FROM applicant.full_name
+        OR review->>'phone' IS DISTINCT FROM applicant.phone
+        OR coalesce(length(trim(review->>'specialty')),0) NOT BETWEEN 2 AND 100
+        THEN RAISE EXCEPTION 'Review unavailable'; END IF;
+    END IF;
     IF operation='suspend' AND EXISTS (SELECT FROM public.bookings WHERE technician_id=person
       AND status NOT IN ('completed','cancelled')) THEN RAISE EXCEPTION 'Outstanding jobs'; END IF;
-    UPDATE public.technician_profiles SET approval_status=(CASE operation WHEN 'approve' THEN 'approved'
-      WHEN 'reject' THEN 'rejected' ELSE 'suspended' END)::public.technician_approval_status,
-      is_online=false, reviewed_by=actor, reviewed_at=now(), review_note=trim(note),
+    UPDATE public.technician_profiles SET approval_status=(CASE WHEN operation IN ('approve','recheck') THEN 'approved'
+      WHEN operation='reject' THEN 'rejected' ELSE 'suspended' END)::public.technician_approval_status,
+      is_online=operation='recheck' AND is_online, reviewed_by=actor, reviewed_at=now(), review_note=trim(note),
+      reviewed_name=applicant.full_name, reviewed_phone=applicant.phone,
+      public_specialty=CASE WHEN operation IN ('approve','recheck') THEN trim(review->>'specialty') END,
       revision=revision+1, updated_at=now() WHERE id=person;
   ELSE RAISE EXCEPTION 'Review unavailable'; END IF;
 END $$;
@@ -121,6 +137,7 @@ BEGIN
       AND tp.is_online AND p.is_active AND p.role='technician' FOR UPDATE OF tp;
     IF NOT FOUND THEN RAISE EXCEPTION 'Technician unavailable'; END IF;
     b.technician_id := t.id;
+    b.accepted_at := NULL;
     b.status := 'technician_assigned';
     event := 'Assignment offered';
   ELSIF operation='accept' AND worker AND b.status='technician_assigned' AND b.accepted_at IS NULL THEN
@@ -207,14 +224,13 @@ BEGIN
       -- existing readers can see it. Later profile and catalogue edits must not rewrite it.
       SELECT jsonb_build_object(
         'ref',b.booking_ref,'confirmed',b.confirmed_at,'customer',c.full_name,
-        'technician',p.full_name,'service',s.name,'diagnosis',quote.diagnosis,'total',reported,
+        'technician',tp.reviewed_name,'service',s.name,'diagnosis',quote.diagnosis,'total',reported,
         'items',(SELECT jsonb_agg(jsonb_build_object('description',i.description,
           'quantity',i.quantity,'price',i.unit_price) ORDER BY i.created_at,i.id)
           FROM public.estimate_items i WHERE i.estimate_id=quote.id))
       INTO STRICT b.cash_receipt
       FROM public.profiles c
       JOIN public.technician_profiles tp ON tp.id=b.technician_id
-      JOIN public.profiles p ON p.id=tp.user_id
       JOIN public.services s ON s.id=b.service_id
       WHERE c.id=b.customer_id;
     END IF;
@@ -231,7 +247,7 @@ CREATE FUNCTION public.team_board() RETURNS jsonb
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
   SELECT coalesce(jsonb_agg(jsonb_build_object(
     'id',t.id,'revision',t.revision,'name',p.full_name,'email',p.email,'phone',p.phone,
-    'experience',t.experience_years,'radius',t.service_radius_km,'bio',t.bio,
+    'experience',t.experience_years,'radius',t.service_radius_km,'bio',t.bio,'specialty',t.public_specialty,
     'status',t.approval_status,'online',t.is_online,'note',t.review_note,'reviewed',t.reviewed_at
   ) ORDER BY t.created_at DESC),'[]'::jsonb)
   FROM public.technician_profiles t JOIN public.profiles p ON p.id=t.user_id
@@ -245,7 +261,10 @@ CREATE POLICY case_participants ON public.complaints FOR SELECT TO authenticated
   USING (booking_id IN (SELECT id FROM public.bookings));
 CREATE FUNCTION public.visit_contact(visit uuid) RETURNS jsonb
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
-  SELECT jsonb_build_object('customer',c.full_name,'technician',p.full_name,
+  SELECT jsonb_build_object('customer',c.full_name,
+    'technician',CASE WHEN b.customer_id=auth.uid() THEN approved.reviewed_name ELSE p.full_name END,
+    'specialty',approved.public_specialty,
+    'technicianPhone',CASE WHEN approved.reviewed_phone=p.phone THEN p.phone END,
     'city',a.city,'address',CASE WHEN b.accepted_at IS NOT NULL AND b.status NOT IN ('completed','cancelled')
     THEN concat_ws(', ',a.address_line1,a.address_line2,a.city,a.pincode) END,
     'phone',CASE WHEN b.accepted_at IS NOT NULL AND b.status NOT IN ('completed','cancelled')
@@ -253,6 +272,13 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
   FROM public.bookings b JOIN public.profiles c ON c.id=b.customer_id
   JOIN public.customer_addresses a ON a.id=b.address_id
   LEFT JOIN public.technician_profiles t ON t.id=b.technician_id LEFT JOIN public.profiles p ON p.id=t.user_id
+  -- An offer is private. Re-evaluate ownership, acceptance and approval on every read,
+  -- including direct RPC calls. A new phone number needs a fresh offline review.
+  LEFT JOIN public.technician_profiles approved ON approved.id=b.technician_id
+    AND b.customer_id=auth.uid() AND public.current_profile_role()='customer'
+    AND b.accepted_at IS NOT NULL AND b.status NOT IN ('completed','cancelled')
+    AND approved.approval_status='approved' AND approved.reviewed_at IS NOT NULL
+    AND approved.reviewed_name IS NOT NULL AND p.is_active AND p.role='technician'
   WHERE b.id=visit AND (public.current_profile_role()='admin'
     OR (public.current_profile_role()='customer' AND b.customer_id=auth.uid())
     OR (public.current_profile_role()='technician' AND b.technician_id=public.current_technician_id()))
@@ -265,7 +291,7 @@ LANGUAGE sql STABLE SECURITY INVOKER SET search_path='' AS $$
       'id',b.id,'ref',b.booking_ref,'revision',b.revision,'status',b.status,'receipt',b.cash_receipt,
       'date',b.preferred_date,'slot',b.preferred_time_slot,'problem',b.problem_description,
       'accepted',b.accepted_at,'finished',b.finished_at,'collected',b.collected_at,'confirmed',b.confirmed_at,
-      'service',s.name,'slug',c.slug,'inspection',b.inspection_fee,'contact',public.visit_contact(b.id),
+      'service',s.name,'appliance',c.name,'slug',c.slug,'inspection',b.inspection_fee,'contact',public.visit_contact(b.id),
       'events',(SELECT jsonb_agg(jsonb_build_object('text',h.notes,'status',h.status,'at',h.created_at)
         ORDER BY h.created_at) FROM public.booking_status_history h WHERE h.booking_id=b.id),
       'estimate',(SELECT jsonb_build_object('status',e.status,'diagnosis',e.diagnosis,'total',e.total_amount,
@@ -284,9 +310,9 @@ LANGUAGE sql STABLE SECURITY INVOKER SET search_path='' AS $$
   ),'[]'::jsonb))
 $$;
 
-REVOKE ALL ON FUNCTION public.technician_application(),public.team_action(uuid,integer,text,text,boolean),
+REVOKE ALL ON FUNCTION public.technician_application(),public.team_action(uuid,integer,text,text,boolean,jsonb),
   public.visit_action(uuid,integer,text,jsonb),public.team_board(),public.visit_contact(uuid),public.visit_board()
   FROM PUBLIC,anon,authenticated;
-GRANT EXECUTE ON FUNCTION public.team_action(uuid,integer,text,text,boolean),public.visit_action(uuid,integer,text,jsonb),
+GRANT EXECUTE ON FUNCTION public.team_action(uuid,integer,text,text,boolean,jsonb),public.visit_action(uuid,integer,text,jsonb),
   public.team_board(),public.visit_contact(uuid),public.visit_board() TO authenticated;
 COMMIT;

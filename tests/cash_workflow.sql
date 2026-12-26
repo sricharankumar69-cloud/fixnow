@@ -2,7 +2,7 @@
 BEGIN;
 INSERT INTO auth.users (id,email,raw_user_meta_data) VALUES
  ('51000000-0000-4000-8000-000000000001','buyer@example.test','{}'),
- ('51000000-0000-4000-8000-000000000002','worker@example.test','{"role":"technician","bio":"AC service"}'),
+ ('51000000-0000-4000-8000-000000000002','worker@example.test','{"role":"technician","full_name":"Test Tech","phone":"9000000000","bio":"AC service, private documents"}'),
  ('51000000-0000-4000-8000-000000000003','manager@example.test','{}'),
  ('51000000-0000-4000-8000-000000000004','other@example.test','{}');
 UPDATE public.profiles SET role='admin' WHERE email='manager@example.test';
@@ -22,6 +22,7 @@ DECLARE
   tech uuid;
   job uuid := gen_random_uuid();
   saved jsonb;
+  review jsonb := '{"name":"Test Tech","phone":"9000000000","specialty":"AC service"}';
   estimate jsonb := '{"note":"Replace part","items":[{"description":"Parts","quantity":2,"price":100.25,"kind":"spare_part"}]}';
 BEGIN
   PERFORM set_config('request.jwt.claim.sub',customer,true);
@@ -40,7 +41,11 @@ BEGIN
     PERFORM public.team_action(tech,0,'approve','Verified',false);
     ASSERT false;
   EXCEPTION WHEN raise_exception THEN ASSERT SQLERRM='Review unavailable'; END;
-  PERFORM public.team_action(tech,0,'approve','Offline checks passed',true);
+  BEGIN
+    PERFORM public.team_action(tech,0,'approve','Stale number',true,review || '{"phone":"9111111111"}');
+    ASSERT false;
+  EXCEPTION WHEN raise_exception THEN ASSERT SQLERRM='Review unavailable'; END;
+  PERFORM public.team_action(tech,0,'approve','Offline checks passed',true,review);
   BEGIN
     PERFORM public.visit_action(job,0,'assign',jsonb_build_object('technician',tech));
     ASSERT false;
@@ -49,9 +54,30 @@ BEGIN
   PERFORM public.team_action(tech,1,'available');
   PERFORM set_config('request.jwt.claim.sub',manager,true);
   PERFORM public.visit_action(job,0,'assign',jsonb_build_object('technician',tech));
+  PERFORM set_config('request.jwt.claim.sub',customer,true);
+  ASSERT public.visit_contact(job)->>'technicianPhone' IS NULL;
+  ASSERT public.visit_contact(job)->>'technician' IS NULL;
+  ASSERT NOT EXISTS (SELECT FROM public.profiles WHERE id=worker::uuid);
+  ASSERT NOT EXISTS (SELECT FROM public.technician_profiles WHERE id=tech);
+  ASSERT NOT has_function_privilege('anon','public.visit_contact(uuid)','EXECUTE');
   PERFORM set_config('request.jwt.claim.sub',worker,true);
   ASSERT public.visit_contact(job)->>'address' IS NULL;
   PERFORM public.visit_action(job,1,'accept');
+  ASSERT public.visit_contact(job)->>'technicianPhone' IS NULL;
+  PERFORM set_config('request.jwt.claim.sub',customer,true);
+  ASSERT public.visit_contact(job) @> '{"technician":"Test Tech","technicianPhone":"9000000000","specialty":"AC service"}';
+  ASSERT public.visit_board()::text NOT LIKE '%private documents%';
+  PERFORM set_config('request.jwt.claim.sub',worker,true);
+  UPDATE public.profiles SET phone='9111111111',full_name='Edited' WHERE id=auth.uid();
+  PERFORM set_config('request.jwt.claim.sub',customer,true);
+  ASSERT public.visit_contact(job)->>'technicianPhone' IS NULL;
+  ASSERT public.visit_contact(job)->>'technician'='Test Tech';
+  PERFORM set_config('request.jwt.claim.sub',manager,true);
+  PERFORM public.team_action(tech,2,'recheck','Checked again',true,
+    '{"name":"Edited","phone":"9111111111","specialty":"AC service"}');
+  PERFORM set_config('request.jwt.claim.sub',customer,true);
+  ASSERT public.visit_contact(job)->>'technicianPhone'='9111111111';
+  PERFORM set_config('request.jwt.claim.sub',worker,true);
   BEGIN
     PERFORM public.visit_action(job,1,'decline');
     ASSERT false;
@@ -79,6 +105,8 @@ BEGIN
   PERFORM set_config('request.jwt.claim.sub',customer,true);
   PERFORM public.visit_action(job,8,'reject');
   ASSERT (SELECT status FROM public.bookings WHERE id=job)='cancelled';
+  ASSERT public.visit_contact(job)->>'technicianPhone' IS NULL;
+  ASSERT public.visit_contact(job)->>'specialty' IS NULL;
   ASSERT NOT EXISTS (SELECT FROM public.payments WHERE booking_id=job);
 
   -- A second visit exercises a completed repair and both sides of the cash handoff.
@@ -120,6 +148,8 @@ BEGIN
   PERFORM set_config('request.jwt.claim.sub',customer,true);
   PERFORM public.visit_action(job,12,'confirm','{"amount":399.50}');
   ASSERT (SELECT status FROM public.bookings WHERE id=job)='completed';
+  ASSERT public.visit_contact(job)->>'technicianPhone' IS NULL;
+  ASSERT public.visit_contact(job)->>'specialty' IS NULL;
   ASSERT (SELECT count(*) FROM public.payments WHERE booking_id=job AND payment_status='completed'
     AND payment_method='cash' AND amount=399.50)=1;
   SELECT cash_receipt INTO STRICT saved FROM public.bookings WHERE id=job;

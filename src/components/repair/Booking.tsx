@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import type { BookingOptions, NewAddress, VisitAddress, VisitRequest } from '@/lib/customerBookings'
 import { InstantInspection, useVisitTime } from './InstantInspection'
 import { VisitAddressForm } from './VisitAddressForm'
+import { DemoContact } from './TechnicianContact'
 import { useNavigate } from 'react-router-dom'
 import { Check, ShieldCheck, CalendarDays, CircleCheck, MapPin, Star } from 'lucide-react'
 import { useDataStore } from '@/stores/dataStore'
@@ -273,6 +274,7 @@ export function VisitForm({ device, searchTerm, initialAddress, close, created, 
 export function Track({ id, close, fresh = false }: { id: string; fresh?: boolean } & Close) {
   const { approveEstimate, rejectEstimate, updateBookingStatus, processPayment, submitReview } = useDataStore()
   const j = useJobs().find(item => item.id === id)
+  const record = useDataStore(state => state.bookings.find(item => item.id === id))
   const [error, setError] = useState('')
   const [cancel, ask] = useState(false),
     [rating, rate] = useState(0),
@@ -342,12 +344,7 @@ export function Track({ id, close, fresh = false }: { id: string; fresh?: boolea
           </div>
           {n >= 0 && !completed && (
             <>
-              {n >= 2 && (
-                <div className="row between">
-                  <strong>{j.technician?.profile?.full_name || 'Assigned technician'}</strong>
-                  {j.technician?.profile?.phone && <a href={'tel:' + j.technician.profile.phone}>Call technician</a>}
-                </div>
-              )}
+              {record && <DemoContact job={record} appliance={info.name} />}
               <ol className="timeline">
                 {active.map((i) => (
                   <li

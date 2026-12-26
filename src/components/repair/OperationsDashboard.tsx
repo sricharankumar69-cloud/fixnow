@@ -6,10 +6,12 @@ import { Dialog } from './ui'
 import { Product } from './Art'
 import { supported, categorySlug } from './model'
 import { VisitActions } from './VisitActions'
+import { TechnicianContact } from './TechnicianContact'
 import { disputed, status, money, useOperations, type Technician, type Action } from './operations'
 
 function Application({ tech, act }: { tech: Technician; act: Action }) {
   const [checked, check] = useState(false)
+  const [specialty, change] = useState(tech.specialty ?? '')
   const [note, write] = useState('')
   return <div className="stack visit-detail">
     <p>{tech.email} · {tech.phone}</p>
@@ -21,13 +23,20 @@ function Application({ tech, act }: { tech: Technician; act: Action }) {
       <textarea placeholder="Record what you checked. Omit ID numbers." value={note} maxLength={500}
         onChange={e => write(e.target.value)} />
     </label>
-    {tech.status !== 'approved' && <label className="row">
+    <label className="field">Public specialization
+      <input value={specialty} maxLength={100} placeholder="e.g. AC & refrigeration"
+        onChange={e => change(e.target.value)} />
+      <small>Shown to customers after acceptance. Omit private details.</small>
+    </label>
+    <label className="row">
       <input type="checkbox" checked={checked} onChange={e => check(e.target.checked)} />
-      I verified identity and trade credentials offline
-    </label>}
+      I checked the name, registered phone and trade credentials offline.
+    </label>
     <div className="actions">
-      {tech.status !== 'approved' && <button className="primary" disabled={!checked || note.trim().length < 3}
-        onClick={() => act('approve', { note, verified: checked })}>Approve technician</button>}
+      <button className="primary" disabled={!checked || note.trim().length < 3 || specialty.trim().length < 2}
+        onClick={() => act(tech.status === 'approved' ? 'recheck' : 'approve', {
+          note, verified: checked, review: { name: tech.name, phone: tech.phone, specialty: specialty.trim() },
+        })}>{tech.status === 'approved' ? 'Verify updated details' : 'Approve technician'}</button>
       <button className="danger" disabled={note.trim().length < 3}
         onClick={() => act(tech.status === 'approved' ? 'suspend' : 'reject', { note })}>
         {tech.status === 'approved' ? 'Suspend' : 'Reject application'}
@@ -109,7 +118,7 @@ export function Operations({ user, operations }: { user: Profile; operations: Re
             <small className="break-all">{v.ref}</small>
             <span className="badge">{status(v)}</span>
             <span className="meta">{v.date} · {v.slot === INSTANT ? <strong className="instant-label">{INSTANT}</strong> : v.slot + ' IST'}</span>
-            <span>{v.contact.city} · {v.contact.technician || 'Unassigned'}</span>
+            <span>{v.contact.city}{v.contact.technician ? ' · ' + v.contact.technician : ''}</span>
           </div>
           <button className="secondary" onClick={() => select(v.id)}>View booking</button>
         </article>)}
@@ -128,6 +137,11 @@ export function Operations({ user, operations }: { user: Profile; operations: Re
       close={() => select('')}>
       {error && <p role="alert" className="warn">{error}</p>}
       <fieldset className="stack" disabled={busy}>
+        {visit && user.role === 'customer' && visit.accepted && visit.contact.technician &&
+          !closed.includes(visit) && <TechnicianContact
+            key={JSON.stringify([visit.id, visit.accepted, visit.contact.technician, visit.contact.technicianPhone])}
+            name={visit.contact.technician} specialty={visit.contact.specialty} phone={visit.contact.technicianPhone}
+            booking={visit} />}
         {visit && <VisitActions key={visit.id + visit.revision} visit={visit} team={team} role={user.role} act={actions(visit)} />}
         {applicant && <Application key={applicant.id + applicant.revision} tech={applicant} act={actions(applicant)} />}
       </fieldset>

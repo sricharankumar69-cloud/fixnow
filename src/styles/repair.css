@@ -2362,3 +2362,56 @@ button.instant-inspection[aria-pressed=true] {
 }
 button.instant-inspection:focus-visible { outline: 3px solid #1554de; outline-offset: 3px; }
 .fixnow .instant-label { color: var(--blue); }
+
+.fixnow .tech-contact {
+  background: linear-gradient(135deg, var(--tint), white 78%);
+  border: 1px solid var(--line);
+  border-radius: var(--card);
+  padding: var(--s4);
+  box-shadow: var(--soft);
+  overflow-wrap: anywhere;
+}
+.fixnow .tech-initial {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 50%;
+  background: var(--sky);
+  color: var(--dark);
+  font: 800 1.25rem var(--heading);
+}
+.fixnow .tech-verified {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 4px;
+  color: var(--green);
+  font-weight: 650;
+}
+.fixnow .tech-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.fixnow .tech-contact a, .fixnow .tech-actions button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px;
+  min-height: 46px;
+  border-radius: var(--control);
+  text-decoration: none;
+  font-size: .9rem;
+  font-weight: 650;
+  transition: background-color var(--press);
+}
+.fixnow .tech-actions > * { flex: 1 0 auto; }
+.fixnow .tech-contact a.primary:hover { background: var(--dark); }
+.fixnow .tech-contact .tech-chat { background: var(--green); color: white; }
+.fixnow .tech-contact .tech-chat:hover { background: #055941; color: white; }
+.fixnow .tech-draft { border-top: 1px solid var(--line); padding-top: var(--s3); gap: var(--s3); }
+.fixnow .tech-draft :is(input, textarea) { font-size: 1rem; width: 100%; }
+.fixnow .tech-draft [role=status]:empty { margin-top: -12px; }
+@media (max-width: 380px) {
+  .fixnow .tech-actions { flex-direction: column; }
+  .fixnow .tech-contact { padding: var(--s3); }
+}

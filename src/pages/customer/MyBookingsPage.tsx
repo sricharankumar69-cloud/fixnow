@@ -1,12 +1,9 @@
-import { Initials } from '@/components/ui/Initials';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Wrench,
   Clock,
   MapPin,
-  ShieldCheck,
-  Phone,
   CheckCircle2,
   AlertTriangle,
   CreditCard,
@@ -16,6 +13,7 @@ import {
   ChevronUp,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { DemoContact } from '@/components/repair/TechnicianContact';
 import { Modal } from '@/components/ui/Modal';
 import { useDataStore } from '@/stores/dataStore';
 import { BOOKING_STATUSES } from '@/lib/constants';
@@ -168,37 +166,15 @@ export default function MyBookingsPage() {
                 </div>
               </div>
 
-              {/* Technician Info */}
               {selectedBooking.technician ? (
-                <div className="p-4 rounded-2xl bg-ivory border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex items-center gap-3.5">
-                    <Initials name={selectedBooking.technician.profile?.full_name} />
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-bold text-sm text-charcoal">
-                          {selectedBooking.technician.profile?.full_name}
-                        </span>
-                        <ShieldCheck className="w-4 h-4 text-electric" />
-                      </div>
-                      <p className="text-xs text-slate">
-                        ★ {selectedBooking.technician.rating_avg} ({selectedBooking.technician.total_reviews} reviews) • {selectedBooking.technician.experience_years} years experience
-                      </p>
-                    </div>
-                  </div>
-
-                  <a
-                    href={`tel:${selectedBooking.technician.profile?.phone}`}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-border text-xs font-bold text-charcoal hover:border-electric transition-colors"
-                  >
-                    <Phone className="w-3.5 h-3.5 text-electric" />
-                    Call Technician
-                  </a>
+                <div className="space-y-2">
+                  <div className="fixnow"><DemoContact job={selectedBooking} /></div>
+                  <p className="text-xs text-slate">
+                    ★ {selectedBooking.technician.rating_avg} ({selectedBooking.technician.total_reviews} reviews) • {selectedBooking.technician.experience_years} years experience
+                  </p>
                 </div>
-              ) : (
-                <div className="p-4 rounded-2xl bg-electric/5 border border-electric/15 text-xs text-electric flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-electric animate-ping" />
-                  Broadcasting booking request to verified technicians in your area...
-                </div>
+              ) : currentStepIndex >= 0 && (
+                <p className="text-sm text-slate">Waiting for technician acceptance.</p>
               )}
 
               {/* Live Timeline Tracker */}

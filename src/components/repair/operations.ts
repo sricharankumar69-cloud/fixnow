@@ -11,7 +11,7 @@ type CashReceipt = {
 }
 export type Technician = RecordVersion & {
   name: string; email: string; phone: string | null; experience: number; radius: number
-  bio: string | null; online: boolean; status: 'pending' | 'approved' | 'rejected' | 'suspended'
+  bio: string | null; specialty: string | null; online: boolean; status: 'pending' | 'approved' | 'rejected' | 'suspended'
   note: string | null; reviewed: string | null
 }
 export type Visit = RecordVersion & {
@@ -19,7 +19,11 @@ export type Visit = RecordVersion & {
   ref: string; status: BookingStatus; date: string; slot: string; service: string | null
   problem: string; slug: string | null; inspection: number
   accepted: string | null; finished: string | null; collected: string | null; confirmed: string | null
-  contact: { customer: string; technician: string | null; city: string; address: string | null; phone: string | null }
+  appliance: string | null
+  contact: {
+    customer: string; technician: string | null; city: string; address: string | null; phone: string | null
+    specialty: string | null; technicianPhone: string | null
+  }
   estimate: null | {
     diagnosis: string; total: number; status: 'pending' | 'approved' | 'rejected'
     items: (ReceiptLine & { kind: string })[]
@@ -106,7 +110,10 @@ export function useOperations() {
       try {
         const result = 'ref' in row
           ? await supabase.rpc('visit_action', { ...common, visit: row.id, details })
-          : await supabase.rpc('team_action', { ...common, person: row.id, note: details.note ?? '', verified: details.verified === true })
+          : await supabase.rpc('team_action', {
+            ...common, person: row.id, note: details.note ?? '', verified: details.verified === true,
+            review: details.review ?? null,
+          })
         if (result.error) {
           const message = result.error.message
           setError(message === 'Outstanding jobs' ? 'Resolve the technician’s active assignments first.' :
