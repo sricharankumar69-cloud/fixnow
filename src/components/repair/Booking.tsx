@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import type { BookingOptions, NewAddress, VisitAddress, VisitRequest } from '@/lib/customerBookings'
+import { VisitAddressForm } from './VisitAddressForm'
 import { useNavigate } from 'react-router-dom'
 import { Check, ShieldCheck, CalendarDays, CircleCheck, MapPin, Star } from 'lucide-react'
 import { useDataStore } from '@/stores/dataStore'
@@ -9,13 +11,41 @@ import { addressLabel, useJobs } from './jobs'
 import { Badge, Dialog, Option, Transition } from './ui'
 
 type Close = { close: () => void }
-export function Book({ device, searchTerm, initialAddress, close, created }: {
+type BookProps = Close & {
   searchTerm: string
   device: Device
   initialAddress: string
   created: (id: string) => void
-} & Close) {
+}
+
+// Only the demo entry point has access to the sample data store.
+export function Book(props: BookProps) {
   const { categories, services, addresses, createBooking } = useDataStore()
+  return <VisitForm {...props} options={{ categories, services, addresses }}
+    actions={{ mode: 'demo', submit: createBooking }} />
+}
+
+type VisitActions =
+  | { mode: 'demo'; submit: (request: VisitRequest) => string }
+  | {
+      mode: 'account'
+      submit: (id: string, request: VisitRequest) => Promise<string>
+      saveAddress: (input: NewAddress) => Promise<VisitAddress>
+    }
+
+export function VisitForm({ device, searchTerm, initialAddress, close, created, options, actions }: BookProps & {
+  options: BookingOptions
+  actions: VisitActions
+}) {
+  const { categories, services, addresses } = options
+  const [addingAddress, add] = useState(addresses.length === 0)
+  const [selectedService, select] = useState('')
+  const [preview, setPreview] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [error, setError] = useState('')
+  const [savingAddress, setSavingAddress] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const sending = useRef(false)
+  const attempt = useRef<{ id: string; details: string } | null>(null)
   const navigate = useNavigate()
   const info = catalog[device]
   const [step, set] = useState(0),
@@ -29,27 +59,48 @@ export function Book({ device, searchTerm, initialAddress, close, created }: {
   const titles = ['What’s wrong?', 'Schedule a visit', 'Review booking']
   const names = ['Problem', 'Visit', 'Review']
   const category = categories.find(item => item.slug === info.slug && item.is_active)
-  const service = services.find(item => item.is_active && item.category_id === category?.id &&
-    (device !== 'ac' || (item.slug === 'ac-power-jet') === (issue === 'Needs cleaning')))
+  const choices = services.filter(item => item.is_active && item.category_id === category?.id)
+  const suggested = choices.find(item =>
+    device !== 'ac' || (item.slug === 'ac-power-jet') === (issue === 'Needs cleaning'))
+  const service = actions.mode === 'demo' ? suggested :
+    choices.find(item => item.id === selectedService) ?? suggested ?? choices[0]
   const address = addresses.find(item => item.id === addressId)
   const cost = service?.base_inspection_fee
-  function next() {
+  async function next() {
+    if (sending.current) return
     if (step < 2) return set(step + 1)
     if (!service || !address || !when || when < dateKey(0)) return
-    const id = createBooking({
+    const request = {
       serviceId: service.id,
       addressId: address.id,
       problemDescription: [issue, note.trim()].filter(Boolean).join('\n'),
       preferredDate: when,
       preferredTimeSlot: slot,
-    })
-    created(id)
+    }
+    if (actions.mode === 'demo') return created(actions.submit(request))
+
+    sending.current = true
+    setBusy(true)
+    setError('')
+    try {
+      // An interrupted response may follow a successful insert. Reuse its ID on retry.
+      const details = JSON.stringify(request)
+      if (attempt.current?.details !== details) {
+        attempt.current = { id: crypto.randomUUID(), details }
+      }
+      created(await actions.submit(attempt.current.id, request))
+    } catch {
+      setError('Booking not confirmed. Retry here or check recent bookings before starting again.')
+    } finally {
+      sending.current = false
+      setBusy(false)
+    }
   }
   if (!service) return <Dialog title="Service unavailable" close={close}>
     <p>Choose another repair service or try again later.</p>
   </Dialog>
   return (
-    <Dialog title={titles[step]} close={close}>
+    <Dialog title={titles[step]} close={close} busy={busy || savingAddress}>
       <div className="stepper">
         {names.map((x, i) => (
           <span
@@ -64,10 +115,13 @@ export function Book({ device, searchTerm, initialAddress, close, created }: {
       </div>
       <Transition key={step}>
         <div className="stack">
-          <div className="summary row">
-            <Product device={device} issue={issue} />
+          <div className="summary row" onAnimationEnd={event => {
+            if (event.animationName === 'fix-spark') setPreview(false)
+          }}>
+            <Product device={device} animate={step === 0 && preview} issue={step === 0 && preview ? undefined : issue} />
             <div>
               <h3>{info.name}</h3>
+              {actions.mode === 'account' && <p>{service.name}</p>}
               <p>
                 {step ? issue : 'Inspection visit'} · ₹{cost}
               </p>
@@ -75,11 +129,20 @@ export function Book({ device, searchTerm, initialAddress, close, created }: {
           </div>
           {step === 0 ? (
             <>
+              {actions.mode === 'account' && choices.length > 1 && (
+                <label className="field">Repair service
+                  <select value={service.id} onChange={event => select(event.target.value)}>
+                    {choices.map(item => <option key={item.id} value={item.id}>
+                      {item.name} · ₹{item.base_inspection_fee}
+                    </option>)}
+                  </select>
+                </label>
+              )}
               <fieldset>
                 <legend>Select a symptom</legend>
                 <div className="options">
                   {[...info.issues, 'Something else'].map((x) => (
-                    <Option key={x} selected={issue === x} choose={() => choose(x)}>
+                    <Option key={x} selected={issue === x} choose={() => { setPreview(false); choose(x) }}>
                       {x}
                     </Option>
                   ))}
@@ -107,7 +170,21 @@ export function Book({ device, searchTerm, initialAddress, close, created }: {
                     </Option>
                   ))}
                 </div>
-                <button className="text" onClick={() => navigate('/customer/addresses')}>Manage addresses</button>
+                {actions.mode === 'demo' ? (
+                  <button className="text" onClick={() => navigate('/customer/addresses')}>Manage addresses</button>
+                ) : addingAddress ? (
+                  <VisitAddressForm cancel={addresses.length ? () => add(false) : undefined}
+                    save={async input => {
+                      setSavingAddress(true)
+                      try {
+                        const saved = await actions.saveAddress(input)
+                        setPlace(saved.id)
+                        add(false)
+                      } finally {
+                        setSavingAddress(false)
+                      }
+                    }} />
+                ) : <button className="text" onClick={() => add(true)}>Add address</button>}
               </fieldset>
               <fieldset>
                 <legend>Choose a day</legend>
@@ -156,27 +233,35 @@ export function Book({ device, searchTerm, initialAddress, close, created }: {
           )}
           <aside className="notice">
             <ShieldCheck />
-            You approve parts and labour costs after inspection. This demo never dispatches a technician
-            or takes payment.
+            {actions.mode === 'demo'
+              ? 'You approve parts and labour costs after inspection. This demo never dispatches a technician or takes payment.'
+              : 'This requests a visit. Your time is a preference. No payment is taken here.'}
           </aside>
         </div>
       </Transition>
-      {step === 0 && <button className="text" onClick={() => navigate('/customer/book?category=' + info.slug + '&details=1')}>
+      {error && <p className="warn" role="alert">{error}</p>}
+      {step === 0 && actions.mode === 'demo' && <button className="text" onClick={() => navigate('/customer/book?category=' + info.slug + '&details=1')}>
         Detailed booking form
       </button>}
       <div className="actions">
         {step > 0 && (
-          <button className="secondary" onClick={() => set(step - 1)}>
+          <button className="secondary" disabled={busy || savingAddress} onClick={() => {
+            setError('')
+            setPreview(false)
+            set(step - 1)
+          }}>
             Back
           </button>
         )}
         <button
           className="primary grow"
-          disabled={(issue === 'Something else' && !note.trim()) ||
+          disabled={busy || (step === 1 && addingAddress && actions.mode === 'account') ||
+            (issue === 'Something else' && !note.trim()) ||
             (step > 0 && (!address || !when || when < dateKey(0)))}
           onClick={next}
         >
-          {['Choose visit time', 'Review booking', 'Confirm demo booking'][step]}
+          {busy ? 'Requesting visit…' : ['Choose visit time', 'Review booking',
+            actions.mode === 'demo' ? 'Confirm demo booking' : 'Request visit'][step]}
         </button>
       </div>
     </Dialog>

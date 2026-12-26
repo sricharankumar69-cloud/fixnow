@@ -10,11 +10,13 @@ export function Dialog({
   close,
   children,
   large = false,
+  busy = false,
 }: {
   title: string
   close: () => void
   children: ReactNode
   large?: boolean
+  busy?: boolean
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
@@ -34,16 +36,16 @@ export function Dialog({
       aria-label={title}
       onCancel={(e) => {
         e.preventDefault()
-        close()
+        if (!busy) close()
       }}
       onClick={(e) => {
-        if (e.target === ref.current) close()
+        if (!busy && e.target === ref.current) close()
       }}
     >
       <div className="dialog-inner">
         <div className="row between dialog-head">
           <h2 tabIndex={-1}>{title}</h2>
-          <button aria-label="Close" className="icon" onClick={close}>
+          <button disabled={busy} aria-label="Close" className="icon" onClick={close}>
             <X />
           </button>
         </div>

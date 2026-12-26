@@ -35,7 +35,20 @@ BEGIN
       'Fixture',CURRENT_DATE + 1,'Morning');
   END LOOP;
   ASSERT (SELECT count(*) FROM public.booking_status_history) = 1;
+  ASSERT (SELECT count(*) FROM public.bookings) = 1;
   ASSERT (SELECT inspection_fee FROM public.bookings) = 275;
+  ASSERT (SELECT status FROM public.bookings) = 'finding_technician';
+  -- A retried ID must never confirm a different visit or overwrite the original.
+  BEGIN
+    PERFORM public.request_booking('40000000-0000-4000-8000-000000000001',
+      '20000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001',
+      'Fixture',CURRENT_DATE + 1,'Afternoon');
+    RAISE EXCEPTION 'Expected a booking conflict';
+  EXCEPTION WHEN raise_exception THEN
+    ASSERT SQLERRM = 'Booking request conflict';
+  END;
+  ASSERT (SELECT preferred_time_slot FROM public.bookings) = 'Morning';
+  ASSERT (SELECT count(*) FROM public.booking_status_history) = 1;
 END $$;
 
 SET LOCAL request.jwt.claim.sub = '10000000-0000-4000-8000-000000000002';

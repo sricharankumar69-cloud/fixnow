@@ -2,8 +2,8 @@ import { useDataStore } from '@/stores/dataStore'
 import type { Booking, CustomerAddress, Payment, Review } from '@/types/database'
 import { catalog, categorySlug, dateKey, supported } from './model'
 
-export const addressLabel = (address: CustomerAddress) =>
-  `${address.label} · ${address.address_line1}, ${address.city}`
+export const addressLabel = (address: Pick<CustomerAddress, 'label' | 'address_line1' | 'address_line2' | 'city'>) =>
+  `${address.label} · ${[address.address_line1, address.address_line2, address.city].filter(Boolean).join(', ')}`
 
 function jobFromBooking(booking: Booking, slug?: string, payment?: Payment, review?: Review) {
   const device = supported.find(key => categorySlug(key) === slug) ?? 'tools'
