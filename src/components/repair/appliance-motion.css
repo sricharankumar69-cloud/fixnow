@@ -1,0 +1,97 @@
+/* One pass per interaction. Overlays are invisible at rest and with reduced motion. */
+.fixnow .motion-overlay { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .fixnow .in-motion .motion-overlay { display: inline; }
+  .fixnow .in-motion .ac-vent,
+  .fixnow .in-motion .water-stream {
+    animation: vent-puff 1.6s ease-out;
+    transform-origin: 96px 104px;
+  }
+  .fixnow .in-motion .washer-drum, .fixnow .in-motion .fx-drum {
+    transform-origin: 91px 89px;
+    animation: appliance-spin 1s ease-in-out;
+  }
+  .fixnow .in-motion .fan-rotor {
+    transform-origin: 100px 81px;
+    animation: appliance-spin 1.25s ease-in-out;
+  }
+  .fixnow .in-motion .heat-dial {
+    transform-origin: 97px 95px;
+    animation: dial-turn 1s ease-in-out;
+  }
+  .fixnow .in-motion .fx-flow {
+    stroke-dasharray: 16 12;
+    animation: cool-stream .82s linear both;
+  }
+  .fixnow .in-motion .fx-drum {
+    animation: appliance-spin 1s ease-in-out, appliance-light 1s both;
+  }
+  .fixnow .in-motion .fx-frost {
+    transform-origin: 101px 101px;
+    animation: appliance-light .95s both, freeze .95s ease-out;
+  }
+  .fixnow .in-motion .fx-glow { animation: appliance-light .95s both; }
+  .fixnow .in-motion .fx-steam, .fixnow .in-motion .fx-splash {
+    animation: appliance-light .9s both, steam-rise .9s ease-out;
+  }
+  .fixnow .in-motion .fx-scan { animation: screen-scan .63s ease-out both; }
+  .fixnow .in-motion .fx-static { animation: screen-fault .36s .5s steps(3) both; }
+  .fixnow .in-motion .fx-tool { animation: fix-tighten .94s .62s var(--ease) both; }
+  .fixnow .in-motion .fx-sparks {
+    transform-origin: 115px 76px;
+    animation: fix-spark .52s 1.08s ease-out both;
+  }
+}
+@keyframes vent-puff {
+  10%, 30% { transform: scale(1.06, 1.27); }
+  20% { transform: scaleY(.85); }
+  46%, 68% { transform: scaleY(.2); opacity: 0; }
+  84% { transform: scaleY(1.26); opacity: 1; }
+}
+@keyframes cool-stream {
+  0% { opacity: 0; stroke-dashoffset: 56; }
+  16%, 75% { opacity: 1; }
+  100% { opacity: 0; stroke-dashoffset: 0; }
+}
+@keyframes appliance-spin {
+  65% { transform: rotate(368deg); }
+  78% { transform: rotate(350deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes dial-turn {
+  60% { transform: rotate(115deg); }
+  78% { transform: rotate(95deg); }
+}
+@keyframes appliance-light {
+  0%, 100% { opacity: 0; }
+  22%, 72% { opacity: 1; }
+}
+@keyframes freeze {
+  from { transform: scale(.25) rotate(-45deg); }
+  to { transform: scale(1.12); }
+}
+@keyframes steam-rise {
+  from { transform: translateY(5px); }
+  to { transform: translateY(-13px); }
+}
+@keyframes screen-scan {
+  0%, 100% { opacity: 0; }
+  35%, 80% { opacity: 1; }
+  100% { transform: translateY(67px); }
+}
+@keyframes screen-fault {
+  0%, 100% { opacity: 0; }
+  15%, 80% { opacity: 1; transform: translateX(-6px); }
+  50% { transform: translateX(7px); }
+}
+@keyframes fix-tighten {
+  0%, 100% { opacity: 0; transform: translate(18px, 14px) scale(.5); }
+  16%, 82% { opacity: 1; transform: rotate(-18deg); }
+  38%, 69% { transform: rotate(29deg); }
+  52% { transform: rotate(-11deg); }
+}
+@keyframes fix-spark {
+  0% { opacity: 0; transform: scale(.55); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.2); }
+}

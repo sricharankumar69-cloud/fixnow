@@ -4,6 +4,7 @@ import { Activity, operations } from './Activity'
 import { catalog, devices, type Device } from './model'
 import { Select, Option, Dialog, Transition } from './ui'
 import { Product } from './Art'
+import { ServiceCard } from './ServiceFinder'
 
 const names = operations.map((v) => v[0])
 export function MotionLab() {
@@ -219,10 +220,7 @@ export function Design() {
         <h2>Illustration family</h2>
         <div className="catalog">
           {devices.map((d) => (
-            <div key={d} className="service">
-              <Product device={d} />
-              {catalog[d].name}
-            </div>
+            <ServiceCard key={d} device={d} />
           ))}
         </div>
       </section>

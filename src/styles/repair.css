@@ -608,8 +608,20 @@ html {
   border-color: #a1bff9;
   box-shadow: 0 8px 24px #24497a12;
 }
-.fixnow button.service:hover svg {
-  transform: translateY(-4px);
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .fixnow button.service:hover .product {
+    transform: translateY(-4px);
+  }
+}
+.fixnow button.service > *,
+.fixnow .motion-overlay {
+  pointer-events: none;
+}
+.fixnow .hero .welcome {
+  pointer-events: none;
+}
+.fixnow .hero .welcome > * {
+  pointer-events: auto;
 }
 .fixnow .split,
 .fixnow .duo,
@@ -2091,7 +2103,7 @@ body:has(dialog[open]) {
     scroll-behavior: auto !important;
   }
 }
-.fixnow :not(.specimen) > .product * {
+.fixnow :not(.specimen) > .product:not(.in-motion) * {
   animation-iteration-count: 2;
 }
 .fixnow .specimen .product * {

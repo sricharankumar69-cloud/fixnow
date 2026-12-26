@@ -1,4 +1,5 @@
-import { Paint, Scene } from '@/components/repair/Art';
+import { Paint, Product, Scene } from '@/components/repair/Art';
+import { catalog, categorySlug, supported } from '@/components/repair/model';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -18,6 +19,9 @@ export default function LoginPage() {
   const navigate = useNavigate();
 
   const { state } = useLocation();
+  const requested = typeof state?.from === 'string' && state.from.startsWith('/customer/book?')
+    ? new URLSearchParams(state.from.split('?')[1]).get('category') : null;
+  const device = supported.find(item => categorySlug(item) === requested);
   const openPortal = (role: UserRole) => {
     const from = state?.from;
     const root = '/' + role;
@@ -52,6 +56,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-ivory flex">
       {/* Left branding panel */}
+      <Paint />
       <div className="hidden lg:flex lg:w-5/12 bg-[#e2f0ff] relative flex-col justify-between p-10">
         <div className="relative">
           <Link to="/" className="flex items-center gap-2.5">
@@ -61,7 +66,7 @@ export default function LoginPage() {
             </span>
           </Link>
         </div>
-        <div className="fixnow auth-art"><Paint /><Scene /></div>
+        <div className="fixnow auth-art"><Scene /></div>
         <div className="relative">
           <h2 className="text-3xl font-bold text-midnight font-heading leading-tight">
             Welcome Back
@@ -92,7 +97,13 @@ export default function LoginPage() {
             </Link>
           </div>
 
-          <h1 className="text-2xl font-bold text-charcoal font-heading">Sign In</h1>
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h1 className="text-2xl font-bold text-charcoal font-heading">Sign In</h1>
+              {device && <p className="text-sm text-slate mt-1">Continue with {catalog[device].name.toLowerCase()}{device !== 'electric' && ' repair'}</p>}
+            </div>
+            {device && <div className="fixnow w-24 shrink-0 !bg-transparent"><Product device={device} animate /></div>}
+          </div>
           <p className="text-sm text-slate mt-1.5">
             Don't have an account?{' '}
             <Link to="/auth/register" className="text-electric font-medium hover:underline">Create one</Link>

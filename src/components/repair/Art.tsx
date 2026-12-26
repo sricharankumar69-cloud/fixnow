@@ -1,5 +1,6 @@
 import type { Device } from './model'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { RepairMotion } from './RepairMotion'
 
 const palettes = {
   pearl: ['#ffffff', '#f5f8fd', '#d6dfed', '#b6c6dd'],
@@ -119,16 +120,18 @@ function Washer({ issue }: { issue?: string }) {
       {dot(91, 89, 38, 'url(#ink)')}
       {dot(91, 89, 33, 'url(#silver)')}
       {dot(91, 89, 31.4, 'url(#glass)')}
-      <path d="M63 92q9-11 24-2t33-6q1 30-27 33T63 92" fill="#337bed" opacity=".8" />
-      <path d="M65 98q16-14 33-3t23-5q-5 24-29 27-19 0-27-19" fill="url(#sky)" />
-      <path d="M66 89q0-24 27-26l10 3q-27 6-29 29Z" fill="white" opacity=".26" />
-      <path
-        d="M74 108q21 15 38-5"
-        stroke="#97d5ff"
-        strokeWidth="2.6"
-        fill="none"
-        strokeLinecap="round"
-      />
+      <g className="washer-drum">
+        <path d="M63 92q9-11 24-2t33-6q1 30-27 33T63 92" fill="#337bed" opacity=".8" />
+        <path d="M65 98q16-14 33-3t23-5q-5 24-29 27-19 0-27-19" fill="url(#sky)" />
+        <path d="M66 89q0-24 27-26l10 3q-27 6-29 29Z" fill="white" opacity=".26" />
+        <path
+          d="M74 108q21 15 38-5"
+          stroke="#97d5ff"
+          strokeWidth="2.6"
+          fill="none"
+          strokeLinecap="round"
+        />
+      </g>
       {issue?.startsWith('Drum') && (
         <g className="stutter">
           <path
@@ -190,7 +193,7 @@ function Air({ issue, hero }: { issue?: string; hero?: boolean }) {
       {dot(161, 78, 1.5, '#19bb95')}
       {issue !== 'Leaking water' && (
         <g
-          className={issue ? 'breeze' : ''}
+          className={issue ? 'breeze' : 'ac-vent'}
           stroke={issue === 'Not cooling' ? '#fc8347' : '#4899ff'}
           strokeWidth={hero ? 2 : 3.2}
           opacity={hero ? 0.68 : 0.9}
@@ -345,7 +348,7 @@ function Small({ device, issue }: { device: Device; issue?: string }) {
           {issue?.includes('flow') ? (
             <Drip x={92} y={100} />
           ) : (
-            <path d="M92 102v22" stroke="#57d6ff" strokeWidth="3" />
+            <path className="water-stream" d="M92 102v22" stroke="#57d6ff" strokeWidth="3" />
           )}
         </>
       )
@@ -355,7 +358,7 @@ function Small({ device, issue }: { device: Device; issue?: string }) {
           {shadow(100, 143, 77)}
           <path d="M100 17v54" stroke="#7187a2" strokeWidth="9" />
           <path d="M76 16h48l-11 17H87Z" fill="url(#edge)" />
-          <g className={issue === 'Turns slowly' ? 'turn' : issue === 'Makes noise' ? 'rattle' : ''}>
+          <g className={issue === 'Turns slowly' ? 'turn' : issue === 'Makes noise' ? 'rattle' : 'fan-rotor'}>
             {[0, 120, 240].map((a) => (
               <path
                 key={a}
@@ -380,7 +383,7 @@ function Small({ device, issue }: { device: Device; issue?: string }) {
           <rect x="65" y="71" width="65" height="50" fill="url(#blue)" rx="20" />
           {dot(97, 95, 15, 'url(#silver)')}
           {dot(97, 95, 11, 'url(#pearl)')}
-          <path d="M97 85v7" stroke="#12234b" strokeWidth="3" />
+          <path className="heat-dial" d="M97 85v7" stroke="#12234b" strokeWidth="3" />
           <path d="M79 41h35" stroke="#a6b7d4" strokeWidth="6" />
         </>
       )
@@ -427,16 +430,18 @@ export function Product({
   device,
   issue,
   className = '',
+  animate = false,
   children,
 }: {
   device: Device
   issue?: string
   className?: string
+  animate?: boolean
   children?: ReactNode
 }) {
   const leak = issue === 'Leaking water' && device !== 'ac'
   return (
-    <svg aria-hidden="true" className={'product ' + className} viewBox="0 0 200 160">
+    <svg aria-hidden="true" className={'product ' + (animate ? 'in-motion ' : '') + className} viewBox="0 0 200 160">
       {device === 'ac' ? (
         <Air issue={issue} />
       ) : device === 'washer' ? (
@@ -500,6 +505,7 @@ export function Product({
           </g>
         )}
       {children}
+      {animate && <RepairMotion device={device} />}
     </svg>
   )
 }
@@ -512,6 +518,22 @@ function Star({ x, y, size, color }: { x: number; y: number; size: number; color
     />
   )
 }
+function ScenePart({ device, transform, children }: {
+  device: Device
+  transform: string
+  children: ReactNode
+}) {
+  const [run, replay] = useState(0)
+  return (
+    <g transform={transform} onPointerEnter={() => replay(n => n + 1)}>
+      <g key={run} className={run ? 'in-motion' : undefined}>
+        {children}
+        {run > 0 && <RepairMotion device={device} />}
+      </g>
+    </g>
+  )
+}
+
 export function Scene() {
   return (
     <svg className="scene" viewBox="0 0 560 320" aria-hidden="true">
@@ -529,18 +551,18 @@ export function Scene() {
       <ellipse cx="304" cy="259" rx="214" ry="29" fill="#8ebbf9" />
       <path d="M90 243h428v16a214 29 0 0 1-428 0Z" fill="url(#ice)" />
       <ellipse cx="304" cy="243" rx="214" ry="29" fill="#f6fbff" />
-      <g transform="translate(235 20) scale(1.55)">
+      <ScenePart device="fridge" transform="translate(235 20) scale(1.55)">
         <Fridge />
-      </g>
-      <g transform="translate(30 -18) scale(1.22) rotate(-4 100 60)">
+      </ScenePart>
+      <ScenePart device="ac" transform="translate(30 -18) scale(1.22) rotate(-4 100 60)">
         <Air hero />
-      </g>
-      <g transform="translate(120 106) scale(1.2)">
+      </ScenePart>
+      <ScenePart device="washer" transform="translate(120 106) scale(1.2)">
         <Washer />
-      </g>
-      <g transform="translate(345 144) scale(1.09)">
+      </ScenePart>
+      <ScenePart device="tools" transform="translate(345 144) scale(1.09)">
         <Tools />
-      </g>
+      </ScenePart>
       <Star x={33} y={188} size={33} color="#fff" />
       <Star x={492} y={91} size={29} color="#326dee" />
       <Star x={272} y={43} size={23} color="#fff" />
