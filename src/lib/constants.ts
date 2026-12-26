@@ -61,8 +61,8 @@ export const SERVICES_DATA = [
 export const FAQ_DATA = [
   { question: 'How does FixNow work?', answer: 'Simply select the appliance that needs repair, describe the issue, and book an appointment. We\'ll match you with a verified local technician who will visit your home at the scheduled time.' },
   { question: 'Are the technicians verified?', answer: 'Yes, every technician on FixNow goes through a thorough verification process including identity verification, skill assessment, and background checks before being approved on our platform.' },
-  { question: 'What is the inspection fee?', answer: 'The inspection fee covers the technician\'s visit to your home to diagnose the issue. It varies by appliance type and starts as low as ₹99. The repair cost is separate and provided as a transparent estimate after inspection.' },
+  { question: 'What is the inspection fee?', answer: 'The inspection fee covers the technician\'s visit to your home to diagnose the issue. It varies by appliance type and starts as low as ₹99. Your estimate includes the inspection fee once. Pay only the approved total after repair.' },
   { question: 'Can I cancel a booking?', answer: 'Yes, you can cancel a booking before the technician has started the inspection. Cancellation policies may apply depending on the timing.' },
-  { question: 'What payment methods are accepted?', answer: 'We accept online payments through UPI, debit cards, credit cards, and net banking via our secure payment gateway. Cash payment is also available for select services.' },
+  { question: 'What payment methods are accepted?', answer: 'Pay your technician directly in cash after the repair. The approved total includes inspection. Confirm the amount and completed work in your account.' },
   { question: 'What if I\'m not satisfied with the repair?', answer: 'We stand behind the quality of our service. If you\'re not satisfied, you can raise a complaint through the app and our support team will assist you in resolving the issue.' },
 ];

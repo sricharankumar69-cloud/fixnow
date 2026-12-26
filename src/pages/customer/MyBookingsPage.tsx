@@ -64,7 +64,7 @@ export default function MyBookingsPage() {
     ? TIMELINE_STEPS.findIndex((s) => s.status === selectedBooking.status)
     : 0;
 
-  const handlePay = (method: 'online' | 'cash') => {
+  const handlePay = (method: 'cash') => {
     if (!selectedBooking) return;
     setPaymentProcessing(true);
     setTimeout(() => {
@@ -339,13 +339,6 @@ export default function MyBookingsPage() {
 
                   {!payment && selectedBooking.status !== 'completed' && (
                     <div className="flex gap-3">
-                      <Button
-                        size="sm"
-                        isLoading={paymentProcessing}
-                        onClick={() => handlePay('online')}
-                      >
-                        Simulate online payment
-                      </Button>
                       <Button
                         size="sm"
                         variant="outline"

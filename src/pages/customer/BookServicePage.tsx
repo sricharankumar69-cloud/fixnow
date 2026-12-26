@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useDataStore } from '@/stores/dataStore';
+import { InstantInspection, useVisitTime } from '@/components/repair/InstantInspection';
 import { TIME_SLOTS } from '@/lib/constants';
 
 const categoryIcons: Record<string, React.FC<{ className?: string }>> = {
@@ -63,10 +64,8 @@ export default function BookServicePage() {
   const [problemDescription, setProblemDescription] = useState<string>('');
   const [problemImages, setProblemImages] = useState<string[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string>(addresses[0]?.id || '');
-  const [preferredDate, setPreferredDate] = useState<string>(
-    new Date(Date.now() + 86400000).toISOString().split('T')[0]
-  );
-  const [preferredTimeSlot, setPreferredTimeSlot] = useState<string>(TIME_SLOTS[0]);
+  const { when: preferredDate, slot: preferredTimeSlot, date: setPreferredDate,
+    time: setPreferredTimeSlot, instant, toggle } = useVisitTime();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [bookingConfirmed, setBookingConfirmed] = useState<string | null>(null);
 
@@ -535,10 +534,12 @@ export default function BookServicePage() {
                 </p>
               </div>
 
+              <InstantInspection selected={instant} toggle={toggle} />
               <div>
                 <label htmlFor="visit-date" className="block text-xs font-semibold text-charcoal mb-2">Preferred Date</label>
                 <input
                   id="visit-date"
+                  disabled={instant}
                   type="date"
                   min={new Date().toISOString().split('T')[0]}
                   value={preferredDate}

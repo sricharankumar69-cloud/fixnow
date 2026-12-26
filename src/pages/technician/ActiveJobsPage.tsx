@@ -73,7 +73,7 @@ export default function ActiveJobsPage() {
     setShowEstimateModal(false);
   };
 
-  const totalEstimateAmount = estimateTotal(items);
+  const totalEstimateAmount = estimateTotal([{ quantity: 1, unitPrice: selectedJob?.inspection_fee ?? 0 }, ...items]);
 
   return (
     <div className="max-w-6xl mx-auto space-y-8 pb-12">

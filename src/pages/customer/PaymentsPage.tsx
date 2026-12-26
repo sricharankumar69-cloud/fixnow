@@ -48,7 +48,7 @@ export default function PaymentsPage() {
                       </span>
                     </div>
                     <p className="text-xs text-slate mt-0.5">
-                      {new Date(p.created_at).toLocaleDateString()} • Ref: {p.razorpay_payment_id || 'CASH-SETTLED'}
+                      {new Date(p.created_at).toLocaleDateString()} • Ref: {p.id}
                     </p>
                   </div>
                 </div>

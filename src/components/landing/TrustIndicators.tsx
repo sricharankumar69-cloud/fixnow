@@ -6,7 +6,7 @@ const indicators = [
   { icon: ShieldCheck, label: 'Verified Professionals', desc: 'Background-checked and skill-verified technicians' },
   { icon: FileText, label: 'Transparent Estimates', desc: 'Detailed breakdown before any repair begins' },
   { icon: Home, label: 'Convenient Home Service', desc: 'Technicians visit your home at your chosen time' },
-  { icon: CreditCard, label: 'Secure Payments', desc: 'Pay online or in cash after the work is done' },
+  { icon: CreditCard, label: 'Cash after repair', desc: 'Pay your technician directly in cash' },
 ];
 
 export function TrustIndicators() {

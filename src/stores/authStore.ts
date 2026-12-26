@@ -44,7 +44,7 @@ interface AuthState {
   recovering: boolean;
   isAuthenticated: boolean;
   initialize: () => () => void;
-  signUp: (email: string, password: string, fullName: string, role: UserRole, phone?: string) => Promise<{ error: string | null }>;
+  signUp: (email: string, password: string, fullName: string, role: UserRole, phone?: string, application?: { bio: string; experience_years: number; service_radius_km: number }) => Promise<{ error: string | null }>;
   signIn: (email: string, password: string) => Promise<{ error: string | null; role?: UserRole }>;
   loginAsDemo: (role: UserRole) => void;
   signOut: () => Promise<void>;
@@ -121,7 +121,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ user: demoProfile, isAuthenticated: true });
   },
 
-  signUp: async (email, password, fullName, role, phone) => {
+  signUp: async (email, password, fullName, role, phone, application) => {
     if (role !== 'customer' && role !== 'technician') return unavailable;
     if (!isDemo && !isSupabaseConfigured()) return unavailable;
     if (isDemo) {
@@ -146,7 +146,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name: fullName, role, phone } },
+      options: { data: { ...application, full_name: fullName, role, phone } },
     });
     if (error) return { error: error.message };
     if (data.user) {

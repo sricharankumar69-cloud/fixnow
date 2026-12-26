@@ -121,7 +121,7 @@ export default function AdminOverview() {
               <span className="tile gold">
                 <IndianRupee />
               </span>
-              Payments & payouts
+              Cash payments
             </button>
             <button onClick={() => navigate('/admin/reports')}>
               <span className="tile">
@@ -178,7 +178,7 @@ export default function AdminOverview() {
                   <tr key={j.id}>
                     <th scope="row">{j.reference}</th>
                     <td>{catalog[j.device].name}</td>
-                    <td>{j.when}</td>
+                    <td>{j.when} · {j.slot}</td>
                     <td>
                       <Badge job={j} />
                     </td>

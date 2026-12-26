@@ -2327,3 +2327,38 @@ body:has(dialog[open]) {
 .fixnow .alert-list :focus-visible {
   outline-offset: -3px;
 }
+
+.fixnow .visit-card, .fixnow .visit-detail { overflow-wrap: anywhere; }
+.fixnow .visit-detail summary { cursor: pointer; padding: 12px 0; font-weight: 650; }
+.fixnow .visit-detail select, .fixnow .visit-detail input, .fixnow .visit-detail .field { min-width: 0; max-width: 100%; }
+.fixnow .visit-detail input[type=checkbox] { flex: none; width: 20px; height: 20px; }
+.fixnow .visit-card .badge { align-self: flex-start; white-space: normal; }
+.fixnow .seg { flex-wrap: wrap; }
+.fixnow fieldset:disabled button { opacity: .65; pointer-events: none; }
+
+button.instant-inspection {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #bdcef2;
+  border-radius: 14px;
+  background: #fff;
+  color: #1554de;
+  text-align: left;
+  cursor: pointer;
+  line-height: 1.4;
+}
+button.instant-inspection svg { flex: none; }
+button.instant-inspection span { flex: 1; }
+button.instant-inspection strong { font-size: .95rem; }
+button.instant-inspection small { display: block; margin-top: 3px; color: #435675; font-size: .84rem; }
+button.instant-inspection:hover { border-color: #1554de; }
+button.instant-inspection[aria-pressed=true] {
+  border-color: #1554de;
+  box-shadow: inset 0 0 0 1px #1554de;
+  background: #eff5ff;
+}
+button.instant-inspection:focus-visible { outline: 3px solid #1554de; outline-offset: 3px; }
+.fixnow .instant-label { color: var(--blue); }

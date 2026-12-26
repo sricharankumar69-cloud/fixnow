@@ -14,7 +14,7 @@ export default function AdminPaymentsPage() {
           Payments & Transaction Ledger
         </h1>
         <p className="text-sm text-slate mt-1">
-          Audit customer payments, Razorpay transaction IDs, cash settlements, and platform fees.
+          Review payments made directly to technicians.
         </p>
       </div>
 
@@ -36,11 +36,11 @@ export default function AdminPaymentsPage() {
         </div>
 
         <div className="p-5 rounded-2xl bg-white border border-border">
-          <span className="text-xs text-slate">Gateway Verification</span>
+          <span className="text-xs text-slate">Payment method</span>
           <div className="text-lg font-bold text-success mt-1 flex items-center gap-1.5">
-            <ShieldCheck className="w-5 h-5" /> Active
+            <ShieldCheck className="w-5 h-5" /> Cash only
           </div>
-          <span className="text-[11px] text-slate mt-1 block">Razorpay & Cash Ledger</span>
+          <span className="text-[11px] text-slate mt-1 block">Collected by technicians</span>
         </div>
       </div>
 
@@ -73,7 +73,7 @@ export default function AdminPaymentsPage() {
                 {payments.map((p) => (
                   <tr key={p.id} className="hover:bg-ivory/50">
                     <td className="p-4 font-mono font-bold text-charcoal">
-                      {p.razorpay_payment_id || p.id}
+                      {p.id}
                     </td>
                     <td className="p-4 font-mono text-slate">{p.booking_id}</td>
                     <td className="p-4 uppercase font-semibold text-charcoal">{p.payment_method}</td>

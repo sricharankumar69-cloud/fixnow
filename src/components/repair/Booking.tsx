@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import type { BookingOptions, NewAddress, VisitAddress, VisitRequest } from '@/lib/customerBookings'
+import { InstantInspection, useVisitTime } from './InstantInspection'
 import { VisitAddressForm } from './VisitAddressForm'
 import { useNavigate } from 'react-router-dom'
 import { Check, ShieldCheck, CalendarDays, CircleCheck, MapPin, Star } from 'lucide-react'
@@ -53,9 +54,9 @@ export function VisitForm({ device, searchTerm, initialAddress, close, created, 
       info.issues.find((x) => x.toLowerCase().includes(searchTerm)) || info.issues[0],
     ),
     [addressId, setPlace] = useState(initialAddress || addresses[0]?.id)
-  const [when, date] = useState(dateKey(1)),
-    [slot, time] = useState(slots[0]),
-    [note, type] = useState('')
+  const { when, date, slot, time, instant, toggle } = useVisitTime()
+  const [note, type] = useState('')
+  const invalidDate = !instant && (!when || when < dateKey(0))
   const titles = ['What’s wrong?', 'Schedule a visit', 'Review booking']
   const names = ['Problem', 'Visit', 'Review']
   const category = categories.find(item => item.slug === info.slug && item.is_active)
@@ -69,7 +70,7 @@ export function VisitForm({ device, searchTerm, initialAddress, close, created, 
   async function next() {
     if (sending.current) return
     if (step < 2) return set(step + 1)
-    if (!service || !address || !when || when < dateKey(0)) return
+    if (!service || !address || invalidDate) return
     const request = {
       serviceId: service.id,
       addressId: address.id,
@@ -186,18 +187,19 @@ export function VisitForm({ device, searchTerm, initialAddress, close, created, 
                     }} />
                 ) : <button className="text" onClick={() => add(true)}>Add address</button>}
               </fieldset>
+              <InstantInspection selected={instant} toggle={toggle} />
               <fieldset>
                 <legend>Choose a day</legend>
                 <div className="options three">
                   {[1, 2, 3].map((i) => (
-                    <Option selected={dateKey(i) === when} choose={() => date(dateKey(i))} key={i}>
+                    <Option selected={!instant && dateKey(i) === when} choose={() => date(dateKey(i))} key={i}>
                       {day(i)}
                     </Option>
                   ))}
                 </div>
               </fieldset>
               <label className="field">Visit date
-                <input type="date" value={when} min={dateKey(0)} onChange={event => date(event.target.value)} />
+                <input type="date" value={when} disabled={instant} min={dateKey(0)} onChange={event => date(event.target.value)} />
               </label>
               <fieldset>
                 <legend>Arrival window · IST</legend>
@@ -214,7 +216,7 @@ export function VisitForm({ device, searchTerm, initialAddress, close, created, 
             <>
               <p className="row">
                 <CalendarDays />
-                {when} · {slot}
+                {instant ? 'Instant inspection · Earliest available' : when + ' · ' + slot}
               </p>
               <p className="row">
                 <MapPin />
@@ -235,7 +237,7 @@ export function VisitForm({ device, searchTerm, initialAddress, close, created, 
             <ShieldCheck />
             {actions.mode === 'demo'
               ? 'You approve parts and labour costs after inspection. This demo never dispatches a technician or takes payment.'
-              : 'This requests a visit. Your time is a preference. No payment is taken here.'}
+              : 'Pay your technician in cash after repair. The approved total includes inspection. Your visit time is a preference.'}
           </aside>
         </div>
       </Transition>
@@ -257,7 +259,7 @@ export function VisitForm({ device, searchTerm, initialAddress, close, created, 
           className="primary grow"
           disabled={busy || (step === 1 && addingAddress && actions.mode === 'account') ||
             (issue === 'Something else' && !note.trim()) ||
-            (step > 0 && (!address || !when || when < dateKey(0)))}
+            (step > 0 && (!address || invalidDate))}
           onClick={next}
         >
           {busy ? 'Requesting visit…' : ['Choose visit time', 'Review booking',
@@ -363,7 +365,7 @@ export function Track({ id, close, fresh = false }: { id: string; fresh?: boolea
           )}
           {n >= 0 && (
             <section className="stack tight">
-              <div className="line"><span>Inspection fee · separate</span><b>₹{j.inspection}</b></div>
+              {!j.estimate && <div className="line"><span>Inspection fee</span><b>₹{j.inspection}</b></div>}
               {j.estimate && n >= 6 && <>
                 <p>{j.estimate.diagnosis}</p>
                 {j.estimate.items?.map(item => (
@@ -371,7 +373,7 @@ export function Track({ id, close, fresh = false }: { id: string; fresh?: boolea
                     <span>{item.description} × {item.quantity}</span>₹{item.total_price.toLocaleString('en-IN')}
                   </div>
                 ))}
-                <div className="line"><strong>Repair estimate</strong><strong>₹{j.estimate.total_amount}</strong></div>
+                <div className="line"><strong>Total including inspection</strong><strong>₹{j.estimate.total_amount}</strong></div>
               </>}
             </section>
           )}
@@ -383,12 +385,9 @@ export function Track({ id, close, fresh = false }: { id: string; fresh?: boolea
             <button className="danger" onClick={() => rejectEstimate(id)}>Reject estimate and cancel</button>
           </>}
           {n === 8 && j.estimate?.status === 'approved' && !j.payment && <>
-            {(['online', 'cash'] as const).map(method => (
-              <button key={method} className={method === 'online' ? 'primary' : 'secondary'}
-                onClick={() => {
-                  if (!processPayment(id, 'repair', method)) setError('Payment unavailable. Check this booking again.')
-                }}>Simulate {method} payment · ₹{j.estimate?.total_amount}</button>
-            ))}
+            <button className="primary" onClick={() => {
+              if (!processPayment(id, 'repair', 'cash')) setError('Payment unavailable. Check this booking again.')
+            }}>Simulate cash payment · ₹{j.estimate?.total_amount}</button>
             {error && <p role="alert">{error}</p>}
           </>}
           {completed && j.payment && (

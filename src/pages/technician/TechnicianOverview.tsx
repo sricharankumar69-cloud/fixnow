@@ -29,7 +29,7 @@ function Visit({ j, close }: { j: Job; close: () => void }) {
     { itemType: 'labour', description: 'Labour', quantity: 1, unitPrice: Number(labour) },
   ]
   if (Number(parts) > 0) items.push({ itemType: 'spare_part', description: part.trim(), quantity: 1, unitPrice: Number(parts) })
-  const amount = estimateTotal(items)
+  const amount = estimateTotal([{ quantity: 1, unitPrice: j.inspection }, ...items])
   return (
     <Dialog title={catalog[j.device].name + ' visit'} close={close}>
       <div className="stack">
@@ -135,7 +135,7 @@ function Visit({ j, close }: { j: Job; close: () => void }) {
               </label>
             )}
             <p>
-              Inspection · ₹{j.inspection} separate<br />
+              Inspection · ₹{j.inspection} included<br />
               Repair estimate · {amount === null ? 'Check the amounts' : '₹' + amount}
             </p>
             <button className="primary" disabled={amount === null || !advice.trim() || (+parts > 0 && !part.trim())}>
@@ -159,7 +159,7 @@ function Visit({ j, close }: { j: Job; close: () => void }) {
               <input type="checkbox" checked={review} onChange={() => ask(!review)} />
               Work and final test complete
             </label>
-            <p className="notice">After testing, the customer can pay the approved estimate in My bookings. Payment closes the job.</p>
+            <p className="notice">Collect the approved total in cash after testing. In the demo, record it in My bookings.</p>
             <button className="primary" disabled={!review} onClick={close}>Finish visit</button>
           </>
         )}

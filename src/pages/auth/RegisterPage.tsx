@@ -55,7 +55,9 @@ export default function RegisterPage() {
 
     setIsLoading(true);
     const role: UserRole = isTechnician ? 'technician' : 'customer';
-    const { error } = await signUp(form.email, form.password, form.fullName, role, form.phone);
+    const { error } = await signUp(form.email, form.password, form.fullName, role, form.phone, isTechnician ? {
+      bio: form.bio.trim(), experience_years: Number(form.experienceYears), service_radius_km: Number(form.serviceRadiusKm),
+    } : undefined);
     if (isDemo && !error && isTechnician) {
       registerTechnicianApplication({
         fullName: form.fullName,
@@ -96,7 +98,7 @@ export default function RegisterPage() {
           </h2>
           <p className="text-sm text-slate mt-2 leading-relaxed">
             {isTechnician
-              ? 'Your technician application is now pending administrator verification. Once approved, you can go online and accept nearby jobs.'
+              ? 'Check your email for account confirmation. An administrator must verify your application before you can accept jobs.'
               : 'Check your email for any required confirmation before opening your account.'}
           </p>
           <Button className="mt-6" onClick={() => navigate(isTechnician ? '/auth/login' : '/customer')}>
@@ -246,6 +248,7 @@ export default function RegisterPage() {
                   </label>
                   <textarea
                     id="certifications"
+                    maxLength={1500}
                     rows={2}
                     placeholder="e.g. Split AC installation & gas refill, LG/Samsung washing machine repairs..."
                     value={form.bio}

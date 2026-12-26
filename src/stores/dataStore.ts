@@ -211,7 +211,7 @@ interface DataState {
   }) => void;
   approveEstimate: (bookingId: string) => void;
   rejectEstimate: (bookingId: string) => void;
-  processPayment: (bookingId: string, paymentType: 'inspection' | 'repair', method: 'online' | 'cash') => boolean;
+  processPayment: (bookingId: string, paymentType: 'inspection' | 'repair', method: 'cash') => boolean;
   submitReview: (bookingId: string, technicianId: string, rating: number, comment: string) => void;
   toggleTechnicianOnline: (technicianId: string) => void;
   approveTechnician: (technicianId: string) => void;
@@ -242,11 +242,11 @@ export const useDataStore = create<DataState>((set, get) => ({
       customer_id: 'demo-customer-uuid-1',
       amount: 650,
       payment_type: 'repair',
-      payment_method: 'online',
+      payment_method: 'cash',
       payment_status: 'completed',
-      razorpay_order_id: 'order_test_923847',
-      razorpay_payment_id: 'pay_test_847192',
-      razorpay_signature: 'sig_mock_verified',
+      razorpay_order_id: null,
+      razorpay_payment_id: null,
+      razorpay_signature: null,
       created_at: new Date(Date.now() - 86400000 * 3).toISOString(),
       updated_at: new Date(Date.now() - 86400000 * 3).toISOString(),
     },
@@ -346,7 +346,13 @@ export const useDataStore = create<DataState>((set, get) => ({
   },
 
   submitEstimate: (estimateData) => {
-    const total = estimateTotal(estimateData.items);
+    const booking = get().bookings.find(item => item.id === estimateData.bookingId);
+    if (!booking) return;
+    const items = [
+      { itemType: 'labour' as const, description: 'Inspection', quantity: 1, unitPrice: booking.inspection_fee },
+      ...estimateData.items,
+    ];
+    const total = estimateTotal(items);
     if (!isDemo || total === null) return;
     const estimateId = `est-${Date.now()}`;
     const estimate: RepairEstimate = {
@@ -359,7 +365,7 @@ export const useDataStore = create<DataState>((set, get) => ({
       diagnosis_images: [],
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
-      items: estimateData.items.map((it, idx) => ({
+      items: items.map((it, idx) => ({
         id: `est-item-${estimateId}-${idx}`,
         estimate_id: estimateId,
         item_type: it.itemType,
