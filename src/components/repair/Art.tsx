@@ -1,5 +1,5 @@
 import type { Device } from './model'
-import { useState, type ReactNode } from 'react'
+import { memo, useState, type ReactNode } from 'react'
 import { RepairMotion } from './RepairMotion'
 
 const palettes = {
@@ -426,7 +426,7 @@ function Small({ device, issue }: { device: Device; issue?: string }) {
       )
   }
 }
-export function Product({
+export const Product = memo(function Product({
   device,
   issue,
   className = '',
@@ -508,7 +508,7 @@ export function Product({
       {animate && <RepairMotion device={device} />}
     </svg>
   )
-}
+})
 function Star({ x, y, size, color }: { x: number; y: number; size: number; color: string }) {
   return (
     <path
@@ -534,7 +534,7 @@ function ScenePart({ device, transform, children }: {
   )
 }
 
-export function Scene() {
+export const Scene = memo(function Scene() {
   return (
     <svg className="scene" viewBox="0 0 560 320" aria-hidden="true">
       <ellipse cx="283" cy="278" rx="256" ry="29" fill="#72aaff" opacity=".14" />
@@ -572,4 +572,4 @@ export function Scene() {
       {dot(492, 127, 9, 'url(#ice)')}
     </svg>
   )
-}
+})

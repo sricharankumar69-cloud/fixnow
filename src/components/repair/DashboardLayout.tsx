@@ -55,7 +55,10 @@ export function DashboardLayout({ items }: { items: MenuItem[] }) {
   const navigate = useNavigate()
   const { pathname, search } = useLocation()
   const [params] = useSearchParams()
-  const [panel, show] = useState<'menu' | 'address'>()
+  const [openPanel, setPanel] = useState<{ route: string; value?: 'menu' | 'address' }>()
+  const route = pathname + search
+  const panel = openPanel?.route === route ? openPanel.value : undefined
+  const show = (value?: 'menu' | 'address') => setPanel({ route, value })
   const [selected, select] = useState('')
   const address = addresses.find(item => item.id === selected) ?? addresses[0]
   const role = user!.role
@@ -64,7 +67,6 @@ export function DashboardLayout({ items }: { items: MenuItem[] }) {
   const lab = isDemo && onHome ? tools.find(([key]) => key === params.get('lab'))?.[0] ?? null : null
   const initials = user!.full_name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase()
   useEffect(() => {
-    show(undefined)
     document.querySelector('.portal .scroller')?.scrollTo(0, 0)
   }, [pathname, search])
   function go(path: string) {

@@ -3,9 +3,9 @@ import { ShieldCheck, FileText, Home, CreditCard } from 'lucide-react';
 import { StaggerChildren, staggerItem } from '@/components/ui/AnimatedSection';
 
 const indicators = [
-  { icon: ShieldCheck, label: 'Verified Professionals', desc: 'Background-checked and skill-verified technicians' },
+  { icon: ShieldCheck, label: 'Verified Professionals', desc: 'Identity and trade credentials checked by an admin' },
   { icon: FileText, label: 'Transparent Estimates', desc: 'Detailed breakdown before any repair begins' },
-  { icon: Home, label: 'Convenient Home Service', desc: 'Technicians visit your home at your chosen time' },
+  { icon: Home, label: 'Convenient Home Service', desc: 'Request a visit at a time that works for you' },
   { icon: CreditCard, label: 'Cash after repair', desc: 'Pay your technician directly in cash' },
 ];
 
@@ -17,7 +17,7 @@ export function TrustIndicators() {
           {indicators.map((item) => (
             <motion.div
               key={item.label}
-              variants={staggerItem}
+              variants={{ ...staggerItem, hidden: { y: 20 } }}
               className="flex flex-col items-center text-center p-4"
             >
               <div className="w-12 h-12 rounded-xl bg-electric/8 flex items-center justify-center mb-3">

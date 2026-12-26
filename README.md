@@ -1,103 +1,43 @@
-# FixNow — Premium Location-Based Appliance Repair Marketplace
+# FixNow
 
-FixNow is a production-oriented, full-stack marketplace connecting homeowners needing appliance repairs with nearby certified independent technicians.
+FixNow supports manual technician assignment and cash payment after a repair.
+The approved estimate includes the inspection fee once. The technician records
+cash collected and the customer confirms the amount and service before a
+receipt becomes available.
 
----
+## Local demo
 
-## 🎨 Visual Identity & Design System
-- **Midnight Navy**: `#101C2C` (Brand sections & Navigation)
-- **Secondary Navy**: `#172A42`
-- **Electric Blue**: `#2563EB` (Primary interactions & CTAs)
-- **Bright Blue**: `#3B82F6`
-- **Fresh Mint**: `#28C99A` (Live availability & success states)
-- **Soft Ivory**: `#F8FAFC` (Page canvas background)
-- **Charcoal**: `#172033` (High-contrast typography)
-- **Slate Gray**: `#718096`
-- **Light Border**: `#E5EAF0`
-- **Typography**: Manrope for bold structural headings; Inter for body typography.
+Use Node 26 and the repository lockfile. Run `npm ci` only for a clean checkout.
+In a fresh PowerShell terminal at the project root, run
 
----
-
-## 🚀 Key Modules Built
-
-### 1. Landing Page
-- Sticky navigation with scroll-aware glassmorphism, responsive drawer, and active indicators.
-- Authentic hero visual composition with location/PIN search bar and real-time live availability pill.
-- Service cards across 8 categories: AC Repair, Refrigerator, Washing Machine, Television, Microwave, Geyser, Water Purifier, Electrical.
-- 4-step interactive "How It Works" workflow.
-- High-conversion technician recruitment section.
-- Testimonials and accordion FAQ.
-
-### 2. Multi-Role Unified Authentication
-- Supabase Auth integration with role-based redirection.
-- Automatic creation of Customer / Technician profiles.
-- Unapproved technicians locked until admin clearance.
-- **1-Click Instant Demo Login**: Switch seamlessly between Customer, Technician, and Superadmin roles without manual setup.
-
-### 3. Customer Portal (`/customer`)
-- **Customer Overview**: Active job status banner with real-time progress bar, assigned technician card with direct calling, and saved address selector.
-- **7-Step Animated Booking Wizard**:
-  1. Appliance category selection
-  2. Specific issue/service
-  3. Problem description & photo upload simulation
-  4. Service address picker with new address modal
-  5. Schedule date & available time slot
-  6. Transparent fee review
-  7. Animated booking confirmation with unique reference code
-- **Interactive Live Tracking Timeline**:
-  - Request Received → Finding Technician → Technician Assigned → On The Way → Arrived → Inspection Started → Estimate Submitted → Estimate Approved → Repair In Progress → Completed.
-- **Quotation Approval**: Inspect technician diagnosis, itemized labour charges, and spare parts before approving.
-- **Payments & Receipts**: Digital receipts with Razorpay online payment simulation or cash on visit.
-- **Review System**: 5-star ratings and customer testimonials.
-
-### 4. Technician Portal (`/technician`)
-- **Online / Offline Toggle**: Instant availability state control.
-- **Incoming Job Broadcasts**: Sound-alerted, location-filtered request cards with inspection fee and distance.
-- **Field Workflow Engine**:
-  - Open Google Maps navigation.
-  - Mark Arrived at customer location.
-  - Start Appliance Diagnostics.
-  - Submit itemized Repair Estimate with custom labour and spare parts.
-  - Wait for customer approval notification.
-  - Complete repair and trigger payment settlement.
-- **Earnings & Payouts**: Real gross service revenue, platform take-rate deduction, net take-home, and instant UPI/bank withdrawal modal.
-
-### 5. Admin Control Center (`/admin`)
-- **Operations Dashboard**: Real-time platform GMV, active jobs, completed jobs, and weekly booking volume bar chart.
-- **Technician Document Approvals**: Review candidate photo ID and HVAC trade certificates, with 1-click Approve, Reject, or Suspend controls.
-- **Commission Management**: Configurable platform take rate with live revenue calculation previews.
-- **Service & Pricing Catalog**: Configure base inspection fees and appliance categories.
-- **Audit Reports & Customer Complaints**: Dispute resolution and audit logs.
-
----
-
-## 🗄️ Database & Schema (`src/lib/schema.sql`)
-Includes PostgreSQL tables with Row Level Security (RLS) policies, foreign keys, and trigger automation:
-- `profiles`
-- `customer_addresses`
-- `appliance_categories`
-- `services`
-- `technician_profiles`
-- `technician_skills`
-- `bookings`
-- `booking_status_history`
-- `repair_estimates`
-- `estimate_items`
-- `payments`
-- `technician_earnings`
-- `technician_withdrawals`
-- `reviews`
-- `notifications`
-- `complaints`
-- `platform_settings`
-
----
-
-## 🛠️ Local Development & Running the App
-
-```bash
-cd c:\Projects\Web-Apps\fixnow
-npm run dev
+```powershell
+$env:VITE_DEMO_MODE='true'
+npm.cmd run dev -- --host localhost --port 5173 --strictPort
 ```
 
-Visit `http://localhost:5173` to test the application.
+Open [FixNow](http://localhost:5173/). Demo identities and bookings are local samples.
+Use synthetic data. Keep real accounts, contacts and payment details out of demo tests.
+
+## Quality checks
+
+- `npm run check` runs Oxlint, TypeScript and the database regression suite. Each run
+  creates an in-memory PostgreSQL database with synthetic authentication roles.
+- `npm run test:browser` builds the client in memory with public dummy configuration
+  and checks three isolated sessions. It reuses Playwright. Set `FIXNOW_PLAYWRIGHT`
+  to an existing Playwright package directory if it is installed outside this project.
+  Set `FIXNOW_BROWSER=msedge` to use an existing Edge installation, or use Playwright Chromium.
+  The test intercepts browser requests and uses no hosted backend.
+- `npm run build` requires an approved Supabase HTTPS origin, public browser key and
+  demo mode off. See [.env.example](.env.example). Never put private keys in browser settings.
+
+## Account mode
+
+Account routes use the database-backed operations board. The separate demo routes
+show sample role dashboards and are excluded from the release build. An administrator
+reviews the technician's identity and trade credentials offline, sets the public
+specialization and assigns jobs. Contact is available only during an accepted visit.
+
+The SQL files are a baseline for **new, isolated databases**. The test fixture loads
+[src/lib/schema.sql](src/lib/schema.sql) followed by [src/lib/phase5b.sql](src/lib/phase5b.sql).
+An existing project needs a reviewed migration, verified role permissions, a service
+catalogue and an authorized administrator. Never run the test fixtures against a hosted project.

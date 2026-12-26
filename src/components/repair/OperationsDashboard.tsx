@@ -1,5 +1,5 @@
 import { INSTANT } from './InstantInspection'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { CalendarCheck, Wallet, CircleAlert } from 'lucide-react'
 import type { Profile } from '@/types/database'
 import { Dialog } from './ui'
@@ -52,10 +52,8 @@ export function Operations({ user, operations }: { user: Profile; operations: Re
   const [search, setSearch] = useState('')
   const admin = user.role === 'admin'
   const worker = user.role === 'technician'
-  useEffect(() => {
-    if (selected && board && !board.visits.some(v => v.id === selected) &&
-      !board.team.some(t => t.id === selected)) choose('')
-  }, [board, selected])
+  if (selected && board && !board.visits.some(v => v.id === selected) &&
+    !board.team.some(t => t.id === selected)) choose('')
   if (!board || stale) return <section className="surface stack pad">
     <p role="status">{stale ? 'Updates unavailable. Refresh to see current bookings.' : 'Loading bookings…'}</p>
     {stale && <button className="secondary" onClick={refresh}>Refresh bookings</button>}

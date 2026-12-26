@@ -1,4 +1,4 @@
-import { motion, useInView } from 'motion/react';
+import { motion, useInView, useReducedMotion } from 'motion/react';
 import type { Variants } from 'motion/react';
 import { useRef, ReactNode } from 'react';
 
@@ -10,6 +10,7 @@ interface AnimatedSectionProps {
 }
 
 export function AnimatedSection({ children, className = '', delay = 0, direction = 'up' }: AnimatedSectionProps) {
+  const reduced = useReducedMotion();
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-60px' });
 
@@ -24,10 +25,10 @@ export function AnimatedSection({ children, className = '', delay = 0, direction
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, ...directionOffset[direction] }}
-      animate={isInView ? { opacity: 1, x: 0, y: 0 } : {}}
+      initial={reduced ? false : { opacity: 0, ...directionOffset[direction] }}
+      animate={reduced || isInView ? { opacity: 1, x: 0, y: 0 } : {}}
       transition={{
-        duration: 0.6,
+        duration: reduced ? 0 : 0.6,
         delay,
         ease: 'easeOut',
       }}
@@ -45,14 +46,15 @@ interface StaggerChildrenProps {
 }
 
 export function StaggerChildren({ children, className = '', staggerDelay = 0.08 }: StaggerChildrenProps) {
+  const reduced = useReducedMotion();
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-40px' });
 
   return (
     <motion.div
       ref={ref}
-      initial="hidden"
-      animate={isInView ? 'visible' : 'hidden'}
+      initial={reduced ? false : "hidden"}
+      animate={reduced || isInView ? 'visible' : 'hidden'}
       variants={{
         visible: { transition: { staggerChildren: staggerDelay } },
       }}

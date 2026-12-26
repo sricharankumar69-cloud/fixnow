@@ -10,6 +10,8 @@ import { useAuthStore } from '@/stores/authStore';
 import { isDemo } from '@/lib/supabase';
 import type { UserRole } from '@/types/database';
 
+const copyrightYear = new Date().getFullYear();
+
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -77,7 +79,7 @@ export default function LoginPage() {
           </p>
         </div>
         <div className="relative text-xs text-slate">
-          © {new Date().getFullYear()} FixNow
+          © {copyrightYear} FixNow
         </div>
       </div>
 

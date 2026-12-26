@@ -10,7 +10,7 @@ import { Paint } from '@/components/repair/Art';
 import AccountServices from '@/pages/customer/AccountServices';
 import CustomerSettingsPage from '@/pages/customer/CustomerSettingsPage';
 
-export default function Portal({ role, children }: { role: UserRole; children: ReactNode }) {
+export default function Portal({ role, children }: { role: UserRole; children?: ReactNode }) {
   const { user, isLoading, recovering } = useAuthStore();
   const location = useLocation();
   if (isLoading) return <p role="status">Checking your account…</p>;

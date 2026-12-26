@@ -7,8 +7,9 @@ import { Mail, Lock, User, Phone, ArrowRight, Briefcase, MapPin } from 'lucide-r
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { useAuthStore } from '@/stores/authStore';
-import { useDataStore } from '@/stores/dataStore';
 import type { UserRole } from '@/types/database';
+
+const copyrightYear = new Date().getFullYear();
 
 export default function RegisterPage() {
   const [searchParams] = useSearchParams();
@@ -29,7 +30,6 @@ export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const { signUp } = useAuthStore();
-  const { registerTechnicianApplication } = useDataStore();
   const navigate = useNavigate();
 
   const validate = () => {
@@ -58,8 +58,9 @@ export default function RegisterPage() {
     const { error } = await signUp(form.email, form.password, form.fullName, role, form.phone, isTechnician ? {
       bio: form.bio.trim(), experience_years: Number(form.experienceYears), service_radius_km: Number(form.serviceRadiusKm),
     } : undefined).catch(() => ({ error: 'Unable to connect. Please try again.' }));
-    if (isDemo && !error && isTechnician) {
-      registerTechnicianApplication({
+    if (import.meta.env.DEV && isDemo && !error && isTechnician) {
+      const { useDataStore } = await import('@/stores/dataStore');
+      useDataStore.getState().registerTechnicianApplication({
         fullName: form.fullName,
         email: form.email,
         phone: form.phone,
@@ -133,7 +134,7 @@ export default function RegisterPage() {
           </p>
         </div>
         <div className="relative text-xs text-slate">
-          © {new Date().getFullYear()} FixNow
+          © {copyrightYear} FixNow
         </div>
       </div>
 

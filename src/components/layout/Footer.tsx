@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
-import { Mail, Phone, MapPin } from 'lucide-react';
+import { MessageCircle, CalendarCheck, MapPin } from 'lucide-react';
+
+const copyrightYear = new Date().getFullYear();
 
 export function Footer() {
   return (
@@ -19,18 +21,7 @@ export function Footer() {
               Connecting you with trusted local repair professionals for your home appliances.
               Fast booking, verified technicians.
             </p>
-            <div className="flex items-center gap-3 pt-2">
-              {['twitter', 'facebook', 'instagram', 'linkedin'].map((social) => (
-                <a
-                  key={social}
-                  href={`#${social}`}
-                  className="w-9 h-9 rounded-lg bg-white/8 hover:bg-electric/80 flex items-center justify-center transition-colors duration-200"
-                  aria-label={social}
-                >
-                  <span className="text-xs font-bold uppercase">{social[0]}</span>
-                </a>
-              ))}
-            </div>
+            <Link className="inline-flex py-2 text-blue-100 hover:text-white" to="/#how-it-works">How it works</Link>
           </div>
 
           {/* Services */}
@@ -76,16 +67,16 @@ export function Footer() {
                 <span className="text-sm text-blue-100">Bengaluru, Karnataka, India</span>
               </li>
               <li className="flex items-center gap-3">
-                <Mail className="w-4 h-4 text-blue-200 shrink-0" />
-                <a href="mailto:support@fixnow.in" className="text-sm text-blue-100 hover:text-white transition-colors">
-                  support@fixnow.in
-                </a>
+                <MessageCircle className="w-4 h-4 text-blue-200 shrink-0" />
+                <Link to="/#faq" className="text-sm text-blue-100 hover:text-white transition-colors">
+                  Booking questions
+                </Link>
               </li>
               <li className="flex items-center gap-3">
-                <Phone className="w-4 h-4 text-blue-200 shrink-0" />
-                <a href="tel:+911234567890" className="text-sm text-blue-100 hover:text-white transition-colors">
-                  +91 123 456 7890
-                </a>
+                <CalendarCheck className="w-4 h-4 text-blue-200 shrink-0" />
+                <Link to="/customer/bookings" className="text-sm text-blue-100 hover:text-white transition-colors">
+                  Get help with a booking
+                </Link>
               </li>
             </ul>
           </div>
@@ -94,7 +85,7 @@ export function Footer() {
         {/* Bottom Bar */}
         <div className="py-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-blue-100">
-            &copy; {new Date().getFullYear()} FixNow. All rights reserved.
+            &copy; {copyrightYear} FixNow. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
             <Link to="/privacy" className="text-xs text-blue-100 hover:text-white transition-colors">Privacy</Link>

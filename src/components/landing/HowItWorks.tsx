@@ -12,19 +12,19 @@ const steps = [
   {
     icon: MessageSquare,
     title: 'Describe the Problem',
-    description: 'Tell us what\'s wrong and upload photos if possible.',
+    description: 'Choose a symptom and add any details you noticed.',
     step: '02',
   },
   {
     icon: UserCheck,
     title: 'Get Matched',
-    description: 'We connect you with a verified technician near you.',
+    description: 'An admin assigns an available technician to your request.',
     step: '03',
   },
   {
     icon: ThumbsUp,
     title: 'Relax While We Fix It',
-    description: 'Your technician arrives and handles the repair professionally.',
+    description: 'Approve the estimate, then pay in cash after the repair.',
     step: '04',
   },
 ];
@@ -39,7 +39,7 @@ export function HowItWorks() {
             Four Simple Steps
           </h2>
           <p className="mt-3 text-slate text-sm sm:text-base leading-relaxed">
-            Getting your appliance repaired has never been easier. Book in minutes, get it fixed the same day.
+            Choose a time slot or request the earliest available inspection.
           </p>
         </AnimatedSection>
 

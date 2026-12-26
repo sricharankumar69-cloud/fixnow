@@ -1,51 +1,32 @@
-import { lazy, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import Portal from '@/components/layout/Portal';
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { isDemo } from '@/lib/supabase';
 import { Toaster } from 'react-hot-toast';
 import { useAuthStore } from '@/stores/authStore';
 
 // Landing, Auth & Legal
 import LandingPage from '@/pages/LandingPage';
-import ResetPasswordPage from '@/pages/auth/ResetPasswordPage';
-import LoginPage from '@/pages/auth/LoginPage';
-import RegisterPage from '@/pages/auth/RegisterPage';
-import ForgotPasswordPage from '@/pages/auth/ForgotPasswordPage';
-import LegalPage from '@/pages/LegalPage';
+const ResetPasswordPage = lazy(() => import('@/pages/auth/ResetPasswordPage'));
+const LoginPage = lazy(() => import('@/pages/auth/LoginPage'));
+const RegisterPage = lazy(() => import('@/pages/auth/RegisterPage'));
+const ForgotPasswordPage = lazy(() => import('@/pages/auth/ForgotPasswordPage'));
+const LegalPage = lazy(() => import('@/pages/LegalPage'));
 
-// Customer
-import CustomerLayout from '@/components/layout/CustomerLayout';
-import CustomerOverview, { CustomerBooking, CustomerHistory } from '@/pages/customer/CustomerOverview';
-import SavedAddressesPage from '@/pages/customer/SavedAddressesPage';
-import PaymentsPage from '@/pages/customer/PaymentsPage';
-import ReviewsPage from '@/pages/customer/ReviewsPage';
-import CustomerSupportPage from '@/pages/customer/CustomerSupportPage';
-import CustomerSettingsPage from '@/pages/customer/CustomerSettingsPage';
+const Portal = lazy(() => import('@/components/layout/Portal'));
+const DemoRoutes = import.meta.env.DEV ? lazy(() => import('./DemoRoutes')) : null;
 
-// Technician
-import TechnicianLayout from '@/components/layout/TechnicianLayout';
-import NewRequestsPage from '@/pages/technician/NewRequestsPage';
-import ActiveJobsPage from '@/pages/technician/ActiveJobsPage';
-import CompletedJobsPage from '@/pages/technician/CompletedJobsPage';
-import TechnicianEarningsPage from '@/pages/technician/TechnicianEarningsPage';
-import TechnicianReviewsPage from '@/pages/technician/TechnicianReviewsPage';
-import TechnicianProfilePage from '@/pages/technician/TechnicianProfilePage';
-import TechnicianSettingsPage from '@/pages/technician/TechnicianSettingsPage';
-
-// Admin
-import AdminLayout from '@/components/layout/AdminLayout';
-import AdminApprovalsPage from '@/pages/admin/AdminApprovalsPage';
-import AdminBookingsPage from '@/pages/admin/AdminBookingsPage';
-import AdminServicesPricingPage from '@/pages/admin/AdminServicesPricingPage';
-import AdminPaymentsPage from '@/pages/admin/AdminPaymentsPage';
-import AdminCommissionPage from '@/pages/admin/AdminCommissionPage';
-import AdminReportsPage from '@/pages/admin/AdminReportsPage';
-import AdminCustomersPage from '@/pages/admin/AdminCustomersPage';
-import AdminTechniciansPage from '@/pages/admin/AdminTechniciansPage';
-import AdminComplaintsPage from '@/pages/admin/AdminComplaintsPage';
-import AdminSettingsPage from '@/pages/admin/AdminSettingsPage';
-
-const TechnicianOverview = lazy(() => import('@/pages/technician/TechnicianOverview'));
-const AdminOverview = lazy(() => import('@/pages/admin/AdminOverview'));
+function PageMetadata() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const publicPage = ['/', '/privacy', '/terms'].includes(pathname);
+    const title = pathname === '/' ? 'Your Appliances Deserve a Quick Fix' :
+      pathname === '/privacy' ? 'Privacy policy' : pathname === '/terms' ? 'Terms of service' :
+        pathname.startsWith('/auth/') ? 'Account access' : 'Dashboard';
+    document.title = 'FixNow — ' + title;
+    document.querySelector('meta[name="robots"]')?.setAttribute('content', publicPage ? 'index,follow' : 'noindex,nofollow');
+  }, [pathname]);
+  return null;
+}
 
 export default function App() {
   const { initialize } = useAuthStore();
@@ -64,59 +45,26 @@ export default function App() {
   return (
     <BrowserRouter>
       <Toaster position="top-right" toastOptions={{ duration: 3500 }} />
-      <Routes>
-        {/* Public Routes */}
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/auth/login" element={<LoginPage />} />
-        <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
-        <Route path="/auth/register" element={<RegisterPage />} />
-        <Route path="/auth/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/privacy" element={<LegalPage type="privacy" />} />
-        <Route path="/terms" element={<LegalPage type="terms" />} />
+      <PageMetadata />
+      <Suspense fallback={<p role="status">Loading FixNow…</p>}>
+        <Routes>
+          {/* Public Routes */}
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/auth/login" element={<LoginPage />} />
+          <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/auth/register" element={<RegisterPage />} />
+          <Route path="/auth/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/privacy" element={<LegalPage type="privacy" />} />
+          <Route path="/terms" element={<LegalPage type="terms" />} />
 
-        {/* Customer Portal */}
-        <Route path="/customer" element={<Portal role="customer"><CustomerLayout /></Portal>}>
-          <Route index element={<CustomerOverview />} />
-          <Route path="book" element={<CustomerBooking />} />
-          <Route path="bookings" element={<CustomerHistory />} />
-          <Route path="addresses" element={<SavedAddressesPage />} />
-          <Route path="payments" element={<PaymentsPage />} />
-          <Route path="reviews" element={<ReviewsPage />} />
-          <Route path="support" element={<CustomerSupportPage />} />
-          <Route path="settings" element={<CustomerSettingsPage />} />
-        </Route>
-
-        {/* Technician Portal */}
-        <Route path="/technician" element={<Portal role="technician"><TechnicianLayout /></Portal>}>
-          <Route index element={<TechnicianOverview />} />
-          <Route path="requests" element={<NewRequestsPage />} />
-          <Route path="active" element={<ActiveJobsPage />} />
-          <Route path="completed" element={<CompletedJobsPage />} />
-          <Route path="earnings" element={<TechnicianEarningsPage />} />
-          <Route path="reviews" element={<TechnicianReviewsPage />} />
-          <Route path="profile" element={<TechnicianProfilePage />} />
-          <Route path="settings" element={<TechnicianSettingsPage />} />
-        </Route>
-
-        {/* Admin Portal */}
-        <Route path="/admin" element={<Portal role="admin"><AdminLayout /></Portal>}>
-          <Route index element={<AdminOverview />} />
-          <Route path="approvals" element={<AdminApprovalsPage />} />
-          <Route path="bookings" element={<AdminBookingsPage />} />
-          <Route path="services" element={<AdminServicesPricingPage />} />
-          <Route path="pricing" element={<AdminServicesPricingPage />} />
-          <Route path="payments" element={<AdminPaymentsPage />} />
-          <Route path="commission" element={<AdminCommissionPage />} />
-          <Route path="reports" element={<AdminReportsPage />} />
-          <Route path="customers" element={<AdminCustomersPage />} />
-          <Route path="technicians" element={<AdminTechniciansPage />} />
-          <Route path="complaints" element={<AdminComplaintsPage />} />
-          <Route path="settings" element={<AdminSettingsPage />} />
-        </Route>
-
-        {/* Fallback */}
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+          {isDemo && DemoRoutes ? <Route path="/*" element={<DemoRoutes />} /> : <>
+            <Route path="/customer/*" element={<Portal role="customer" />} />
+            <Route path="/technician/*" element={<Portal role="technician" />} />
+            <Route path="/admin/*" element={<Portal role="admin" />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </>}
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

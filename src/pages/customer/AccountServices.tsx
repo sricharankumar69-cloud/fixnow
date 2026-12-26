@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { VisitForm } from '@/components/repair/Booking'
+import { VisitForm } from '@/components/repair/VisitForm'
 import { ServiceFinder } from '@/components/repair/ServiceFinder'
 import { categorySlug, supported } from '@/components/repair/model'
 import {
@@ -22,14 +22,13 @@ export default function AccountServices({ customerId, name, refreshBookings }: {
 
   useEffect(() => {
     let active = true
-    setFailed(false)
     loadBookingOptions(customerId).then(data => {
       if (active) setOptions(data)
     }).catch(() => { if (active) setFailed(true) })
     return () => { active = false }
   }, [customerId, version])
 
-  const retry = <button className="secondary" onClick={() => refresh(n => n + 1)}>Retry services</button>
+  const retry = <button className="secondary" onClick={() => { setFailed(false); refresh(n => n + 1) }}>Retry services</button>
   if (failed) return <div role="alert">Could not load services or addresses. {retry}</div>
   if (!options) return <p role="status">Loading repair services…</p>
 

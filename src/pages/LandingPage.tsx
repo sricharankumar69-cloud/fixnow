@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Navbar } from '@/components/layout/Navbar'
 import { Paint } from '@/components/repair/Art'
@@ -11,7 +11,8 @@ import { Footer } from '@/components/layout/Footer';
 import { TrustIndicators } from '@/components/landing/TrustIndicators';
 import { HowItWorks } from '@/components/landing/HowItWorks';
 import { TechnicianCTA } from '@/components/landing/TechnicianCTA';
-import { TestimonialsSection } from '@/components/landing/TestimonialsSection';
+const DemoReviews = import.meta.env.DEV ? lazy(() => import('@/components/landing/TestimonialsSection')
+  .then(module => ({ default: module.TestimonialsSection }))) : null
 import { FAQSection } from '@/components/landing/FAQSection';
 
 export default function LandingPage() {
@@ -40,7 +41,7 @@ export default function LandingPage() {
       <TrustIndicators />
       <HowItWorks />
       <TechnicianCTA />
-      {isDemo && <TestimonialsSection />}
+      {isDemo && DemoReviews && <Suspense fallback={null}><DemoReviews /></Suspense>}
       <FAQSection />
       <Footer />
     </>
