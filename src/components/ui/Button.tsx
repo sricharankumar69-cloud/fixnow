@@ -22,7 +22,7 @@ const variants = {
   outline: 'border-2 border-border text-charcoal hover:border-electric hover:text-electric bg-transparent',
   ghost: 'text-slate hover:text-charcoal hover:bg-midnight/5 bg-transparent',
   danger: 'bg-error text-white hover:bg-red-600 active:bg-red-700',
-  mint: 'bg-mint text-white hover:bg-emerald-500 active:bg-emerald-600',
+  mint: 'bg-success text-white hover:bg-emerald-800 active:bg-emerald-900',
 };
 
 const sizes = {

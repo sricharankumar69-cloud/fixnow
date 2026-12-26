@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Portal from '@/components/layout/Portal';
 import { Toaster } from 'react-hot-toast';
@@ -14,9 +14,7 @@ import LegalPage from '@/pages/LegalPage';
 
 // Customer
 import CustomerLayout from '@/components/layout/CustomerLayout';
-import CustomerOverview from '@/pages/customer/CustomerOverview';
-import BookServicePage from '@/pages/customer/BookServicePage';
-import MyBookingsPage from '@/pages/customer/MyBookingsPage';
+import CustomerOverview, { CustomerBooking, CustomerHistory } from '@/pages/customer/CustomerOverview';
 import SavedAddressesPage from '@/pages/customer/SavedAddressesPage';
 import PaymentsPage from '@/pages/customer/PaymentsPage';
 import ReviewsPage from '@/pages/customer/ReviewsPage';
@@ -25,7 +23,6 @@ import CustomerSettingsPage from '@/pages/customer/CustomerSettingsPage';
 
 // Technician
 import TechnicianLayout from '@/components/layout/TechnicianLayout';
-import TechnicianOverview from '@/pages/technician/TechnicianOverview';
 import NewRequestsPage from '@/pages/technician/NewRequestsPage';
 import ActiveJobsPage from '@/pages/technician/ActiveJobsPage';
 import CompletedJobsPage from '@/pages/technician/CompletedJobsPage';
@@ -36,7 +33,6 @@ import TechnicianSettingsPage from '@/pages/technician/TechnicianSettingsPage';
 
 // Admin
 import AdminLayout from '@/components/layout/AdminLayout';
-import AdminOverview from '@/pages/admin/AdminOverview';
 import AdminApprovalsPage from '@/pages/admin/AdminApprovalsPage';
 import AdminBookingsPage from '@/pages/admin/AdminBookingsPage';
 import AdminServicesPricingPage from '@/pages/admin/AdminServicesPricingPage';
@@ -47,6 +43,9 @@ import AdminCustomersPage from '@/pages/admin/AdminCustomersPage';
 import AdminTechniciansPage from '@/pages/admin/AdminTechniciansPage';
 import AdminComplaintsPage from '@/pages/admin/AdminComplaintsPage';
 import AdminSettingsPage from '@/pages/admin/AdminSettingsPage';
+
+const TechnicianOverview = lazy(() => import('@/pages/technician/TechnicianOverview'));
+const AdminOverview = lazy(() => import('@/pages/admin/AdminOverview'));
 
 export default function App() {
   const { initialize } = useAuthStore();
@@ -78,8 +77,8 @@ export default function App() {
         {/* Customer Portal */}
         <Route path="/customer" element={<Portal role="customer"><CustomerLayout /></Portal>}>
           <Route index element={<CustomerOverview />} />
-          <Route path="book" element={<BookServicePage />} />
-          <Route path="bookings" element={<MyBookingsPage />} />
+          <Route path="book" element={<CustomerBooking />} />
+          <Route path="bookings" element={<CustomerHistory />} />
           <Route path="addresses" element={<SavedAddressesPage />} />
           <Route path="payments" element={<PaymentsPage />} />
           <Route path="reviews" element={<ReviewsPage />} />

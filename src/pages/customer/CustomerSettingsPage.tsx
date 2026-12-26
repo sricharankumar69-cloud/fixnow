@@ -35,10 +35,11 @@ export default function CustomerSettingsPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && <p role="alert">{error}</p>}
           <div>
-            <label className="block text-xs font-semibold text-charcoal mb-1">Full Name</label>
+            <label className="block text-xs font-semibold text-charcoal mb-1" htmlFor="full-name">Full Name</label>
             <div className="relative">
               <User className="w-4 h-4 text-slate absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
+                id="full-name"
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
@@ -49,10 +50,11 @@ export default function CustomerSettingsPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-charcoal mb-1">Email Address</label>
+            <label className="block text-xs font-semibold text-charcoal mb-1" htmlFor="email">Email Address</label>
             <div className="relative">
               <Mail className="w-4 h-4 text-slate absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
+                id="email"
                 type="email"
                 value={user?.email || ''}
                 disabled
@@ -62,10 +64,11 @@ export default function CustomerSettingsPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-charcoal mb-1">Phone Number</label>
+            <label className="block text-xs font-semibold text-charcoal mb-1" htmlFor="phone">Phone Number</label>
             <div className="relative">
               <Phone className="w-4 h-4 text-slate absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
+                id="phone"
                 type="text"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}

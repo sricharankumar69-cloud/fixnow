@@ -1,13 +1,12 @@
+import { useCurrentTechnician } from './useCurrentTechnician';
 import { useState } from 'react';
 import { User, ShieldCheck, MapPin, Award, Check } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { useDataStore } from '@/stores/dataStore';
 import { useAuthStore } from '@/stores/authStore';
 
 export default function TechnicianProfilePage() {
-  const { technicians } = useDataStore();
   const { user } = useAuthStore();
-  const currentTech = technicians[0];
+  const currentTech = useCurrentTechnician();
 
   const [bio, setBio] = useState(currentTech?.bio || '');
   const [experience, setExperience] = useState(currentTech?.experience_years?.toString() || '7');
@@ -34,8 +33,9 @@ export default function TechnicianProfilePage() {
       <div className="bg-white rounded-3xl p-6 lg:p-8 border border-border space-y-6">
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div>
-            <label className="block font-semibold text-charcoal mb-1">Full Name</label>
+            <label htmlFor="technician-name" className="block font-semibold text-charcoal mb-1">Full Name</label>
             <input
+              id="technician-name"
               type="text"
               value={user?.full_name || 'Rajesh Kumar'}
               disabled
@@ -45,10 +45,11 @@ export default function TechnicianProfilePage() {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block font-semibold text-charcoal mb-1">
+              <label htmlFor="experience-years" className="block font-semibold text-charcoal mb-1">
                 Experience (Years)
               </label>
               <input
+                id="experience-years"
                 type="number"
                 value={experience}
                 onChange={(e) => setExperience(e.target.value)}
@@ -57,10 +58,11 @@ export default function TechnicianProfilePage() {
               />
             </div>
             <div>
-              <label className="block font-semibold text-charcoal mb-1">
+              <label htmlFor="service-radius" className="block font-semibold text-charcoal mb-1">
                 Service Radius (km)
               </label>
               <input
+                id="service-radius"
                 type="number"
                 value={radius}
                 onChange={(e) => setRadius(e.target.value)}
@@ -71,8 +73,9 @@ export default function TechnicianProfilePage() {
           </div>
 
           <div>
-            <label className="block font-semibold text-charcoal mb-1">Professional Bio</label>
+            <label htmlFor="technician-bio" className="block font-semibold text-charcoal mb-1">Professional Bio</label>
             <textarea
+              id="technician-bio"
               rows={3}
               value={bio}
               onChange={(e) => setBio(e.target.value)}

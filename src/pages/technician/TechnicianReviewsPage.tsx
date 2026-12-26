@@ -1,9 +1,10 @@
+import { useCurrentTechnician } from './useCurrentTechnician';
 import { Star, ShieldCheck } from 'lucide-react';
 import { useDataStore } from '@/stores/dataStore';
 
 export default function TechnicianReviewsPage() {
-  const { reviews, technicians } = useDataStore();
-  const currentTech = technicians[0];
+  const { reviews } = useDataStore();
+  const currentTech = useCurrentTechnician();
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -19,7 +20,7 @@ export default function TechnicianReviewsPage() {
       <div className="p-6 rounded-3xl bg-white border border-border flex flex-col sm:flex-row items-center justify-between gap-6">
         <div className="text-center sm:text-left">
           <span className="text-4xl font-extrabold text-charcoal font-heading font-mono">
-            {currentTech?.rating_avg || 4.9}
+            {currentTech?.rating_avg ?? '—'}
           </span>
           <div className="flex items-center gap-1 justify-center sm:justify-start my-1.5">
             {[1, 2, 3, 4, 5].map((s) => (
@@ -27,7 +28,7 @@ export default function TechnicianReviewsPage() {
             ))}
           </div>
           <span className="text-xs text-slate">
-            Based on {currentTech?.total_reviews || 148} customer reviews
+            Based on {currentTech?.total_reviews ?? 0} customer reviews
           </span>
         </div>
 
@@ -48,7 +49,7 @@ export default function TechnicianReviewsPage() {
       </div>
 
       <div className="space-y-4">
-        {reviews.map((rev) => (
+        {reviews.filter(review => review.technician_id === currentTech?.id).map((rev) => (
           <div key={rev.id} className="p-5 rounded-2xl bg-white border border-border space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1">

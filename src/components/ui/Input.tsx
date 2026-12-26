@@ -1,4 +1,4 @@
-import { InputHTMLAttributes, forwardRef, useState } from 'react';
+import { InputHTMLAttributes, forwardRef, useId, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Eye, EyeOff, AlertCircle } from 'lucide-react';
 
@@ -11,6 +11,7 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(({
+  id,
   label,
   error,
   hint,
@@ -20,6 +21,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
   className = '',
   ...props
 }, ref) => {
+  const generatedId = useId();
+  const fieldId = id ?? generatedId;
   const [showPassword, setShowPassword] = useState(false);
   const isPassword = type === 'password';
   const inputType = isPassword ? (showPassword ? 'text' : 'password') : type;
@@ -27,7 +30,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
   return (
     <div className="space-y-1.5">
       {label && (
-        <label className="block text-sm font-medium text-charcoal">
+        <label htmlFor={fieldId} className="block text-sm font-medium text-charcoal">
           {label}
         </label>
       )}
@@ -38,6 +41,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
           </div>
         )}
         <input
+          id={fieldId}
+          aria-invalid={!!error}
+          aria-describedby={error || hint ? fieldId + '-message' : undefined}
           ref={ref}
           type={inputType}
           className={`
@@ -55,8 +61,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
         {isPassword && (
           <button
             type="button"
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate hover:text-charcoal transition-colors"
+            className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-slate hover:text-charcoal transition-colors"
           >
             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
@@ -81,7 +88,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
         )}
       </AnimatePresence>
       {hint && !error && (
-        <p className="text-xs text-slate">{hint}</p>
+        <p id={fieldId + '-message'} className="text-xs text-slate">{hint}</p>
       )}
     </div>
   );

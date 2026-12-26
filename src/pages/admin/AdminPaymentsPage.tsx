@@ -24,7 +24,7 @@ export default function AdminPaymentsPage() {
           <div className="text-2xl font-extrabold text-charcoal font-mono mt-1">
             ₹{totalProcessed.toLocaleString()}
           </div>
-          <span className="text-[11px] text-mint mt-1 block">{payments.length} transaction(s)</span>
+          <span className="text-xs text-success mt-1 block">{payments.length} transaction(s)</span>
         </div>
 
         <div className="p-5 rounded-2xl bg-white border border-border">
@@ -57,7 +57,7 @@ export default function AdminPaymentsPage() {
             No transactions recorded yet.
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto focus-visible:outline-offset-[-3px]" tabIndex={0} role="region" aria-label="Payments">
             <table className="w-full text-left text-xs">
               <thead className="bg-ivory border-b border-border text-slate">
                 <tr>
@@ -79,7 +79,7 @@ export default function AdminPaymentsPage() {
                     <td className="p-4 uppercase font-semibold text-charcoal">{p.payment_method}</td>
                     <td className="p-4 capitalize text-slate">{p.payment_type}</td>
                     <td className="p-4">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-mint/15 text-success font-bold text-[10px] uppercase">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-mint/10 text-emerald-900 font-bold text-[10px] uppercase">
                         <CheckCircle2 className="w-3 h-3" />
                         {p.payment_status}
                       </span>

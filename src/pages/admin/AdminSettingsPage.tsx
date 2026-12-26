@@ -28,8 +28,9 @@ export default function AdminSettingsPage() {
       <div className="bg-white rounded-3xl p-6 lg:p-8 border border-border space-y-6">
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div>
-            <label className="block font-semibold text-charcoal mb-1">Platform Entity Name</label>
+            <label htmlFor="entity-name" className="block font-semibold text-charcoal mb-1">Platform Entity Name</label>
             <input
+              id="entity-name"
               type="text"
               value={platformName}
               onChange={(e) => setPlatformName(e.target.value)}
@@ -39,8 +40,9 @@ export default function AdminSettingsPage() {
           </div>
 
           <div>
-            <label className="block font-semibold text-charcoal mb-1">Customer Support Email</label>
+            <label htmlFor="support-email" className="block font-semibold text-charcoal mb-1">Customer Support Email</label>
             <input
+              id="support-email"
               type="email"
               value={supportEmail}
               onChange={(e) => setSupportEmail(e.target.value)}
@@ -50,10 +52,11 @@ export default function AdminSettingsPage() {
           </div>
 
           <div>
-            <label className="block font-semibold text-charcoal mb-1">
+            <label htmlFor="search-radius" className="block font-semibold text-charcoal mb-1">
               Default Technician Search Radius (km)
             </label>
             <input
+              id="search-radius"
               type="number"
               value={searchRadius}
               onChange={(e) => setSearchRadius(e.target.value)}

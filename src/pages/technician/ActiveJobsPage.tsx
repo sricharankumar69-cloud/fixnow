@@ -1,3 +1,4 @@
+import { useCurrentTechnician } from './useCurrentTechnician';
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import {
@@ -26,15 +27,15 @@ interface EstimateLineItem {
 }
 
 export default function ActiveJobsPage() {
-  const { technicians, bookings, updateBookingStatus, submitEstimate } = useDataStore();
-  const currentTech = technicians[0];
+  const { bookings, updateBookingStatus, submitEstimate } = useDataStore();
+  const currentTech = useCurrentTechnician();
 
-  const activeJobs = bookings.filter(
+  const activeJobs = currentTech?.approval_status === 'approved' ? bookings.filter(
     (b) =>
-      b.technician_id === currentTech.id &&
+      b.technician_id === currentTech?.id &&
       b.status !== 'completed' &&
       b.status !== 'cancelled'
-  );
+  ) : [];
 
   const [selectedId, setSelectedId] = useState(activeJobs[0]?.id);
   const selectedJob = activeJobs.find(job => job.id === selectedId) ?? activeJobs[0];
@@ -60,7 +61,7 @@ export default function ActiveJobsPage() {
 
   const handleEstimateSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedJob || !diagnosis.trim() || totalEstimateAmount === null) return;
+    if (!currentTech || !selectedJob || !diagnosis.trim() || totalEstimateAmount === null) return;
 
     submitEstimate({
       bookingId: selectedJob.id,
@@ -97,24 +98,26 @@ export default function ActiveJobsPage() {
               Assigned Tasks ({activeJobs.length})
             </h2>
             {activeJobs.map((job) => (
-              <div
+              <button
+                type="button"
+                aria-pressed={selectedJob?.id === job.id}
                 key={job.id}
                 onClick={() => setSelectedId(job.id)}
-                className={`p-4 rounded-2xl border-2 cursor-pointer transition-all ${
+                className={`w-full text-left p-4 rounded-2xl border-2 cursor-pointer transition-all ${
                   selectedJob?.id === job.id
                     ? 'border-electric bg-white shadow-md'
                     : 'border-border bg-white hover:border-slate/40'
                 }`}
               >
-                <div className="flex justify-between items-center mb-1">
+                <span className="flex justify-between items-center mb-1">
                   <span className="font-mono text-xs font-bold text-charcoal">{job.booking_ref}</span>
                   <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-electric/10 text-electric">
                     {job.status.replace(/_/g, ' ')}
                   </span>
-                </div>
-                <h4 className="font-bold text-sm text-charcoal">{job.service?.name}</h4>
-                <p className="text-xs text-slate mt-1">{job.address?.address_line1}, {job.address?.city}</p>
-              </div>
+                </span>
+                <span className="block font-bold text-sm text-charcoal">{job.service?.name}</span>
+                <span className="block text-xs text-slate mt-1">{job.address?.address_line1}, {job.address?.city}</span>
+              </button>
             ))}
           </div>
 
@@ -225,7 +228,7 @@ export default function ActiveJobsPage() {
                         Create Estimate
                       </Button>
                     ) : selectedJob.status === 'estimate_submitted' ? (
-                      <span className="text-xs font-semibold px-2 py-0.5 rounded bg-warning/20 text-warning">
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded bg-warning/20 text-amber-900">
                         Waiting for Customer Approval
                       </span>
                     ) : selectedJob.status === 'repair_in_progress' || selectedJob.status === 'completed' ? (
@@ -275,8 +278,9 @@ export default function ActiveJobsPage() {
       >
         <form onSubmit={handleEstimateSubmit} className="space-y-4 text-xs">
           <div>
-            <label className="block font-semibold text-charcoal mb-1">Diagnostic Diagnosis</label>
+            <label htmlFor="diagnosis" className="block font-semibold text-charcoal mb-1">Diagnosis</label>
             <textarea
+              id="diagnosis"
               rows={2}
               placeholder="e.g. Compressor starting relay burnt out, condenser filter clogged."
               value={diagnosis}
@@ -288,7 +292,7 @@ export default function ActiveJobsPage() {
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="font-semibold text-charcoal">Line Items (Labour & Spare Parts)</label>
+              <span className="font-semibold text-charcoal">Line Items (Labour & Spare Parts)</span>
               <button
                 type="button"
                 onClick={handleAddItem}
@@ -300,21 +304,23 @@ export default function ActiveJobsPage() {
 
             <div className="space-y-2 max-h-56 overflow-y-auto">
               {items.map((it, idx) => (
-                <div key={idx} className="flex gap-2 items-center">
+                <div key={idx} className="grid grid-cols-[1fr_1fr_auto] sm:grid-cols-[auto_1fr_4rem_6rem_auto] gap-2 items-center">
                   <select
+                    aria-label={`Item type ${idx + 1}`}
                     value={it.itemType}
                     onChange={(e) => {
                       const updated = [...items];
                       updated[idx].itemType = e.target.value as 'labour' | 'spare_part';
                       setItems(updated);
                     }}
-                    className="p-2 rounded-lg border border-border text-xs bg-ivory"
+                    className="col-span-1 min-w-0 p-2 rounded-lg border border-border text-xs bg-ivory"
                   >
                     <option value="labour">Labour</option>
                     <option value="spare_part">Spare Part</option>
                   </select>
 
                   <input
+                    aria-label={`Description ${idx + 1}`}
                     type="text"
                     placeholder="Description"
                     value={it.description}
@@ -323,11 +329,12 @@ export default function ActiveJobsPage() {
                       updated[idx].description = e.target.value;
                       setItems(updated);
                     }}
-                    className="flex-1 p-2 rounded-lg border border-border text-xs"
+                    className="col-span-2 sm:col-span-1 min-w-0 p-2 rounded-lg border border-border text-xs"
                     required
                   />
 
                   <input
+                    aria-label={`Quantity ${idx + 1}`}
                     type="number"
                     min={1}
                     required
@@ -337,10 +344,11 @@ export default function ActiveJobsPage() {
                       updated[idx].quantity = e.target.valueAsNumber;
                       setItems(updated);
                     }}
-                    className="w-14 p-2 rounded-lg border border-border text-xs text-center"
+                    className="min-w-0 w-full p-2 rounded-lg border border-border text-xs text-center"
                   />
 
                   <input
+                    aria-label={`Unit price ${idx + 1}`}
                     type="number"
                     min={0}
                     placeholder="Price"
@@ -351,13 +359,14 @@ export default function ActiveJobsPage() {
                       updated[idx].unitPrice = e.target.valueAsNumber;
                       setItems(updated);
                     }}
-                    className="w-20 p-2 rounded-lg border border-border text-xs text-right font-mono"
+                    className="min-w-0 w-full p-2 rounded-lg border border-border text-xs text-right font-mono"
                     required
                   />
 
                   {items.length > 1 && (
                     <button
                       type="button"
+                      aria-label={`Remove item ${idx + 1}`}
                       onClick={() => handleRemoveItem(idx)}
                       className="p-1 text-slate hover:text-error"
                     >

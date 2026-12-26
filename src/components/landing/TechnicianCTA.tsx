@@ -22,7 +22,7 @@ export function TechnicianCTA() {
             <h2 className="mt-3 text-3xl sm:text-4xl font-extrabold text-white font-heading tracking-tight">
               Are You a Skilled Technician?
             </h2>
-            <p className="mt-4 text-base text-slate leading-relaxed max-w-lg">
+            <p className="mt-4 text-base text-blue-100 leading-relaxed max-w-lg">
               Join FixNow, connect with customers in your area and grow your repair business.
               Set your own schedule, earn more, and build your reputation.
             </p>
@@ -35,10 +35,10 @@ export function TechnicianCTA() {
               ].map((item) => (
                 <div key={item.label} className="text-center">
                   <div className="w-10 h-10 rounded-xl bg-white/8 mx-auto flex items-center justify-center mb-2">
-                    <item.icon className="w-5 h-5 text-electric" />
+                    <item.icon className="w-5 h-5 text-blue-200" />
                   </div>
                   <div className="text-xs font-semibold text-white">{item.value}</div>
-                  <div className="text-xs text-slate mt-0.5">{item.label}</div>
+                  <div className="text-xs text-blue-100 mt-0.5">{item.label}</div>
                 </div>
               ))}
             </div>
@@ -65,7 +65,7 @@ export function TechnicianCTA() {
                     transition={{ delay: 0.5 }}
                     className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10"
                   >
-                    <div className="text-xs text-slate mb-1">Today's Earnings</div>
+                    <div className="text-xs text-blue-100 mb-1">Today's Earnings</div>
                     <div className="text-2xl font-bold text-white font-heading">₹3,450</div>
                     <div className="text-xs text-mint mt-1">↑ 3 jobs completed</div>
                   </motion.div>
@@ -75,9 +75,9 @@ export function TechnicianCTA() {
                     transition={{ delay: 0.7 }}
                     className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10"
                   >
-                    <div className="text-xs text-slate mb-1">Rating</div>
+                    <div className="text-xs text-blue-100 mb-1">Rating</div>
                     <div className="text-xl font-bold text-white font-heading">4.9 ★</div>
-                    <div className="text-xs text-slate mt-1">Based on 127 reviews</div>
+                    <div className="text-xs text-blue-100 mt-1">Based on 127 reviews</div>
                   </motion.div>
                 </div>
               </div>

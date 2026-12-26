@@ -1,41 +1,48 @@
-import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
-import { Navbar } from '@/components/layout/Navbar';
+import { useEffect } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { Navbar } from '@/components/layout/Navbar'
+import { Paint } from '@/components/repair/Art'
+import { ServiceFinder } from '@/components/repair/ServiceFinder'
+import { Transition } from '@/components/repair/ui'
+import { categorySlug } from '@/components/repair/model'
+import { useAuthStore } from '@/stores/authStore'
+import { isDemo } from '@/lib/supabase'
 import { Footer } from '@/components/layout/Footer';
-import { HeroSection } from '@/components/landing/HeroSection';
 import { TrustIndicators } from '@/components/landing/TrustIndicators';
-import { ServicesSection } from '@/components/landing/ServicesSection';
 import { HowItWorks } from '@/components/landing/HowItWorks';
 import { TechnicianCTA } from '@/components/landing/TechnicianCTA';
 import { TestimonialsSection } from '@/components/landing/TestimonialsSection';
 import { FAQSection } from '@/components/landing/FAQSection';
-import { PageTransition } from '@/components/ui/AnimatedSection';
 
 export default function LandingPage() {
-  const { hash } = useLocation();
-
+  const { hash } = useLocation()
+  const navigate = useNavigate()
+  const user = useAuthStore(state => state.user)
   useEffect(() => {
-    if (!hash) return;
-    const id = hash.replace('#', '');
-    const el = document.getElementById(id);
-    if (el) {
-      setTimeout(() => el.scrollIntoView({ behavior: 'smooth' }), 60);
-    }
-  }, [hash]);
-
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+    else window.scrollTo(0, 0)
+  }, [hash])
   return (
-    <PageTransition>
+    <>
       <Navbar />
-      <main>
-        <HeroSection />
-        <TrustIndicators />
-        <ServicesSection />
-        <HowItWorks />
-        <TechnicianCTA />
-        <TestimonialsSection />
-        <FAQSection />
-      </main>
+      <div className="fixnow">
+        <Paint />
+        <main className="container" tabIndex={-1} id="main">
+          <Transition>
+            <ServiceFinder name={user?.full_name.split(' ')[0]} pick={(device, query) => {
+              const params = new URLSearchParams({ category: categorySlug(device)! })
+              if (query) params.set('q', query)
+              navigate('/customer/book?' + params)
+            }} />
+          </Transition>
+        </main>
+      </div>
+      <TrustIndicators />
+      <HowItWorks />
+      <TechnicianCTA />
+      {isDemo && <TestimonialsSection />}
+      <FAQSection />
       <Footer />
-    </PageTransition>
-  );
+    </>
+  )
 }

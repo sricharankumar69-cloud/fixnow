@@ -13,7 +13,7 @@ export default function LegalPage({ type }: LegalPageProps) {
   return (
     <div className="min-h-screen flex flex-col bg-ivory">
       <Navbar />
-      <main className="flex-1 pt-24 pb-16">
+      <main id="main" tabIndex={-1} className="flex-1 pt-8 pb-16">
         <div className="max-w-3xl mx-auto px-4 sm:px-6">
           <div className="bg-white rounded-3xl border border-border p-8 lg:p-10 space-y-6">
             <Link

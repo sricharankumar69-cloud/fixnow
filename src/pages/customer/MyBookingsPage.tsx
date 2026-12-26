@@ -1,3 +1,4 @@
+import { Initials } from '@/components/ui/Initials';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -37,6 +38,8 @@ export default function MyBookingsPage() {
   const {
     bookings,
     estimates,
+    payments,
+    reviews,
     approveEstimate,
     rejectEstimate,
     processPayment,
@@ -51,8 +54,9 @@ export default function MyBookingsPage() {
   const [ratingVal, setRatingVal] = useState(5);
   const [reviewComment, setReviewComment] = useState('');
   const [paymentProcessing, setPaymentProcessing] = useState(false);
-  const [paidId, setPaidId] = useState<string | null>(null);
-  const paymentSuccess = paidId === selectedBooking?.id;
+  const payment = payments.find(item => item.booking_id === selectedBooking?.id &&
+    item.payment_type === 'repair' && item.payment_status === 'completed');
+  const reviewed = reviews.some(item => item.booking_id === selectedBooking?.id);
 
   const activeEstimate = selectedBooking ? estimates[selectedBooking.id] : null;
 
@@ -64,7 +68,7 @@ export default function MyBookingsPage() {
     if (!selectedBooking) return;
     setPaymentProcessing(true);
     setTimeout(() => {
-      if (processPayment(selectedBooking.id, 'repair', method)) setPaidId(selectedBooking.id);
+      processPayment(selectedBooking.id, 'repair', method);
       setPaymentProcessing(false);
     }, 1000);
   };
@@ -103,32 +107,34 @@ export default function MyBookingsPage() {
               };
 
               return (
-                <div
+                <button
+                  type="button"
+                  aria-pressed={isSelected}
                   key={bk.id}
                   onClick={() => setSelectedId(bk.id)}
-                  className={`p-4 rounded-2xl border-2 cursor-pointer transition-all ${
+                  className={`w-full text-left p-4 rounded-2xl border-2 cursor-pointer transition-all ${
                     isSelected
                       ? 'border-electric bg-white shadow-md'
                       : 'border-border bg-white hover:border-slate/40'
                   }`}
                 >
-                  <div className="flex items-center justify-between mb-2">
+                  <span className="flex items-center justify-between mb-2">
                     <span className="text-xs font-mono font-bold text-charcoal">
                       {bk.booking_ref}
                     </span>
                     <span
-                      className="text-[10px] font-bold px-2 py-0.5 rounded-full"
-                      style={{ backgroundColor: `${statusCfg.color}15`, color: statusCfg.color }}
+                      className="text-xs text-charcoal font-bold px-2 py-0.5 rounded-full"
+                      style={{ backgroundColor: `${statusCfg.color}15` }}
                     >
                       {statusCfg.label}
                     </span>
-                  </div>
+                  </span>
 
-                  <h3 className="font-bold text-sm text-charcoal">{bk.service?.name}</h3>
-                  <p className="text-xs text-slate mt-1">
+                  <span className="block font-bold text-sm text-charcoal">{bk.service?.name}</span>
+                  <span className="block text-xs text-slate mt-1">
                     Scheduled: {bk.preferred_date} • {bk.preferred_time_slot}
-                  </p>
-                </div>
+                  </span>
+                </button>
               );
             })}
           </div>
@@ -166,14 +172,7 @@ export default function MyBookingsPage() {
               {selectedBooking.technician ? (
                 <div className="p-4 rounded-2xl bg-ivory border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-3.5">
-                    <img
-                      src={
-                        selectedBooking.technician.profile?.avatar_url ||
-                        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150'
-                      }
-                      alt="Tech"
-                      className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-xs"
-                    />
+                    <Initials name={selectedBooking.technician.profile?.full_name} />
                     <div>
                       <div className="flex items-center gap-1.5">
                         <span className="font-bold text-sm text-charcoal">
@@ -251,7 +250,7 @@ export default function MyBookingsPage() {
                         Technician Repair Estimate
                       </h4>
                     </div>
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded bg-warning/20 text-warning">
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded bg-warning/20 text-amber-900">
                       Status: {activeEstimate.status.toUpperCase()}
                     </span>
                   </div>
@@ -294,7 +293,7 @@ export default function MyBookingsPage() {
                     </div>
                   )}
 
-                  {activeEstimate.status === 'pending' && (
+                  {selectedBooking.status === 'estimate_submitted' && activeEstimate.status === 'pending' && (
                     <div className="flex gap-3 pt-2">
                       <Button
                         size="sm"
@@ -324,7 +323,7 @@ export default function MyBookingsPage() {
                       <CreditCard className="w-4 h-4 text-electric" />
                       Payment & Digital Invoice
                     </h4>
-                    {paymentSuccess && (
+                    {payment && (
                       <span className="text-xs bg-mint/15 text-success font-bold px-2 py-0.5 rounded">
                         Demo payment recorded
                       </span>
@@ -332,13 +331,13 @@ export default function MyBookingsPage() {
                   </div>
 
                   <p className="text-xs text-slate">
-                    Amount Due:{' '}
+                    {payment ? 'Amount paid' : 'Repair amount'}{' '}
                     <strong className="text-charcoal font-mono text-sm">
-                      ₹{activeEstimate?.total_amount ?? selectedBooking.inspection_fee}
+                      {payment || activeEstimate ? '₹' + (payment?.amount ?? activeEstimate?.total_amount) : 'Unavailable'}
                     </strong>
                   </p>
 
-                  {!paymentSuccess && selectedBooking.status !== 'completed' && (
+                  {!payment && selectedBooking.status !== 'completed' && (
                     <div className="flex gap-3">
                       <Button
                         size="sm"
@@ -358,7 +357,7 @@ export default function MyBookingsPage() {
                     </div>
                   )}
 
-                  {selectedBooking.status === 'completed' && (
+                  {selectedBooking.status === 'completed' && !reviewed && (
                     <Button
                       size="sm"
                       variant="outline"
@@ -394,6 +393,8 @@ export default function MyBookingsPage() {
             {[1, 2, 3, 4, 5].map((star) => (
               <button
                 key={star}
+                aria-label={`${star} stars`}
+                aria-pressed={star === ratingVal}
                 type="button"
                 onClick={() => setRatingVal(star)}
                 className="text-2xl transition-transform hover:scale-110"
@@ -411,6 +412,7 @@ export default function MyBookingsPage() {
 
           <textarea
             rows={3}
+            aria-label="Review feedback"
             placeholder="Write your feedback..."
             value={reviewComment}
             onChange={(e) => setReviewComment(e.target.value)}

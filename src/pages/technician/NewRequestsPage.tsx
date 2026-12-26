@@ -1,10 +1,15 @@
+import { useCurrentTechnician } from './useCurrentTechnician';
 import { MapPin, Clock, BellRing } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useDataStore } from '@/stores/dataStore';
 
 export default function NewRequestsPage() {
-  const { technicians, bookings, acceptBooking } = useDataStore();
-  const currentTech = technicians[0];
+  const { bookings, acceptBooking } = useDataStore();
+  const currentTech = useCurrentTechnician();
+
+  if (currentTech?.approval_status !== 'approved') {
+    return <p role="status">An approved technician profile is required to take jobs.</p>;
+  }
 
   const pendingRequests = bookings.filter(
     (b) => b.status === 'finding_technician' || b.status === 'pending'

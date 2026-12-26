@@ -1,3 +1,4 @@
+import { Initials } from '@/components/ui/Initials';
 import { Users, Mail, Phone, Calendar } from 'lucide-react';
 import { DEMO_PROFILES } from '@/stores/authStore';
 
@@ -9,7 +10,6 @@ export default function AdminCustomersPage() {
       email: 'priya.sharma@example.com',
       full_name: 'Priya Sharma',
       phone: '+91 99887 76655',
-      avatar_url: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150',
       role: 'customer' as const,
       is_active: true,
       created_at: new Date(Date.now() - 86400000 * 15).toISOString(),
@@ -20,7 +20,6 @@ export default function AdminCustomersPage() {
       email: 'suresh.menon@example.com',
       full_name: 'Suresh Menon',
       phone: '+91 98711 22334',
-      avatar_url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150',
       role: 'customer' as const,
       is_active: true,
       created_at: new Date(Date.now() - 86400000 * 30).toISOString(),
@@ -40,7 +39,7 @@ export default function AdminCustomersPage() {
       </div>
 
       <div className="bg-white rounded-3xl border border-border overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto focus-visible:outline-offset-[-3px]" tabIndex={0} role="region" aria-label="Customers">
           <table className="w-full text-left text-xs">
             <thead className="bg-ivory border-b border-border text-slate">
               <tr>
@@ -56,11 +55,7 @@ export default function AdminCustomersPage() {
                 <tr key={c.id} className="hover:bg-ivory/50">
                   <td className="p-4">
                     <div className="flex items-center gap-3">
-                      <img
-                        src={c.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'}
-                        alt={c.full_name}
-                        className="w-8 h-8 rounded-full object-cover border border-border"
-                      />
+                      <Initials name={c.full_name} />
                       <span className="font-bold text-charcoal">{c.full_name}</span>
                     </div>
                   </td>
@@ -68,7 +63,7 @@ export default function AdminCustomersPage() {
                   <td className="p-4 text-slate">{c.phone || 'N/A'}</td>
                   <td className="p-4 text-slate">{new Date(c.created_at).toLocaleDateString()}</td>
                   <td className="p-4 text-right">
-                    <span className="px-2 py-0.5 rounded-full font-bold text-[10px] bg-mint/15 text-success">
+                    <span className="px-2 py-0.5 rounded-full font-bold text-[10px] bg-mint/10 text-emerald-900">
                       Active
                     </span>
                   </td>

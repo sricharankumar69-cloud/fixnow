@@ -51,7 +51,7 @@ export default function TechnicianEarningsPage() {
           <div className="text-2xl font-extrabold text-success font-mono mt-1">
             ₹{availableBalance}
           </div>
-          <span className="text-[11px] text-mint mt-1 block">Immediate UPI Transfer</span>
+          <span className="text-xs text-success mt-1 block">Immediate UPI Transfer</span>
         </div>
 
         <div className="p-5 rounded-2xl bg-white border border-border">
@@ -124,8 +124,9 @@ export default function TechnicianEarningsPage() {
         ) : (
           <form onSubmit={handleWithdraw} className="space-y-4 text-xs">
             <div>
-              <label className="block font-semibold text-charcoal mb-1">Withdrawal Amount (₹)</label>
+              <label htmlFor="withdrawal-amount" className="block font-semibold text-charcoal mb-1">Withdrawal Amount (₹)</label>
               <input
+                id="withdrawal-amount"
                 type="number"
                 max={availableBalance}
                 min={500}
@@ -138,8 +139,9 @@ export default function TechnicianEarningsPage() {
             </div>
 
             <div>
-              <label className="block font-semibold text-charcoal mb-1">Destination UPI ID or Account</label>
+              <label htmlFor="destination-account" className="block font-semibold text-charcoal mb-1">Destination UPI ID or Account</label>
               <input
+                id="destination-account"
                 type="text"
                 defaultValue="rajesh@okaxis"
                 className="w-full p-2.5 rounded-xl border border-border"

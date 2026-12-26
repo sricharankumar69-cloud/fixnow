@@ -1,248 +1,354 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { motion } from 'motion/react';
-import {
-  Power,
-  TrendingUp,
-  Briefcase,
-  BellRing,
-  Star,
-  MapPin,
-  Clock,
-  ArrowRight,
-  ShieldCheck,
-  CheckCircle2,
-  Wrench,
-  Navigation,
-} from 'lucide-react';
-import { Button } from '@/components/ui/Button';
-import { useDataStore } from '@/stores/dataStore';
-import { useAuthStore } from '@/stores/authStore';
+import { useCurrentTechnician } from './useCurrentTechnician';
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { MapPin, Clock3, CalendarCheck, Wallet, Star, ClipboardList, Check } from 'lucide-react'
+import { useDataStore } from '@/stores/dataStore'
+import { useAuthStore } from '@/stores/authStore'
+import { estimateTotal } from '@/lib/estimate'
+import { Product } from '@/components/repair/Art'
+import { catalog, stage } from '@/components/repair/model'
+import { useJobs, type Job } from '@/components/repair/jobs'
+import { Dialog, Blank, Badge } from '@/components/repair/ui'
 
-export default function TechnicianOverview() {
-  const navigate = useNavigate();
-  const { user } = useAuthStore();
-  const { technicians, bookings, toggleTechnicianOnline, acceptBooking } = useDataStore();
-
-  const currentTech = technicians[0];
-  const isOnline = currentTech?.is_online ?? true;
-
-  // Bookings that need technician acceptance
-  const incomingRequests = bookings.filter(
-    (b) => b.status === 'finding_technician' || b.status === 'pending'
-  );
-
-  // Active jobs assigned to this technician
-  const activeJobs = bookings.filter(
-    (b) =>
-      b.technician_id === currentTech.id &&
-      b.status !== 'completed' &&
-      b.status !== 'cancelled'
-  );
-
-  const completedJobs = bookings.filter(
-    (b) => b.technician_id === currentTech.id && b.status === 'completed'
-  );
-
+const tasks = [
+  'Confirm the reported issue',
+  'Record inspection findings',
+  'Check which parts are needed',
+]
+function Visit({ j, close }: { j: Job; close: () => void }) {
+  const { updateBookingStatus, submitEstimate } = useDataStore()
+  const [labour, pay] = useState('350')
+  const [parts, price] = useState('0')
+  const [part, name] = useState('')
+  const [advice, update] = useState('')
+  const [checks, setChecks] = useState(tasks.map(() => false))
+  const [review, ask] = useState(false)
+  const n = stage(j.status)
+  const advance = (status: Job['status']) => updateBookingStatus(j.id, status)
+  const items: Parameters<typeof submitEstimate>[0]['items'] = [
+    { itemType: 'labour', description: 'Labour', quantity: 1, unitPrice: Number(labour) },
+  ]
+  if (Number(parts) > 0) items.push({ itemType: 'spare_part', description: part.trim(), quantity: 1, unitPrice: Number(parts) })
+  const amount = estimateTotal(items)
   return (
-    <div className="max-w-6xl mx-auto space-y-8 pb-12">
-      {/* Top Status & Online/Offline Toggle Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-border shadow-xs">
-        <div className="flex items-center gap-4">
-          <div className="relative">
-            <img
-              src={user?.avatar_url || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150'}
-              alt="Tech"
-              className="w-14 h-14 rounded-2xl object-cover border-2 border-border"
-            />
-            <span
-              className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-white ${
-                isOnline ? 'bg-mint' : 'bg-slate'
-              }`}
-            />
-          </div>
+    <Dialog title={catalog[j.device].name + ' visit'} close={close}>
+      <div className="stack">
+        <div className="summary row">
+          <Product device={j.device} issue={n < 9 ? j.issue : undefined} />
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-xl font-bold text-charcoal font-heading">
-                {user?.full_name || 'Rajesh Kumar'}
-              </h2>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-mint/15 text-success">
-                Verified Pro
-              </span>
-            </div>
-            <p className="text-xs text-slate mt-0.5">
-              Service Range: {currentTech?.service_radius_km || 15} km • DA-Daikin & LG Certified
-            </p>
+            <small>{j.reference}</small>
+            <h3>{j.issue}</h3>
+            <Badge job={j} />
           </div>
         </div>
-
-        {/* Online Toggle */}
-        <div className="flex items-center gap-3">
-          <span className="text-xs font-semibold text-charcoal">
-            Status: <span className={isOnline ? 'text-success' : 'text-slate'}>{isOnline ? 'ONLINE' : 'OFFLINE'}</span>
-          </span>
-          <button
-            onClick={() => toggleTechnicianOnline(currentTech.id)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-              isOnline
-                ? 'bg-mint text-white shadow-md shadow-mint/20'
-                : 'bg-ivory text-charcoal border border-border'
-            }`}
-          >
-            <Power className="w-4 h-4" />
-            {isOnline ? 'Go Offline' : 'Go Online'}
+        {j.note && <p>{j.note}</p>}
+        <p className="row">
+          <MapPin />
+          {j.place}
+        </p>
+        <p className="row">
+          <Clock3 />
+          {j.when} · {j.slot}
+        </p>
+        {n === 2 && (
+          <button className="primary" onClick={() => advance('technician_on_way')}>
+            Start trip
           </button>
-        </div>
-      </div>
-
-      {/* Stats Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          { label: "Today's Net Earnings", value: '₹3,450', icon: TrendingUp, color: 'text-electric', bg: 'bg-electric/10' },
-          { label: 'Pending Requests', value: incomingRequests.length.toString(), icon: BellRing, color: 'text-warning', bg: 'bg-warning/10' },
-          { label: 'Active Jobs', value: activeJobs.length.toString(), icon: Briefcase, color: 'text-mint', bg: 'bg-mint/10' },
-          { label: 'Customer Rating', value: `${currentTech?.rating_avg || 4.9} ★`, icon: Star, color: 'text-warning', bg: 'bg-warning/10' },
-        ].map((item) => (
-          <div key={item.label} className="p-5 rounded-2xl bg-white border border-border">
-            <div className={`w-9 h-9 rounded-xl ${item.bg} flex items-center justify-center mb-3`}>
-              <item.icon className={`w-4 h-4 ${item.color}`} />
-            </div>
-            <span className="text-2xl font-extrabold text-charcoal font-heading font-mono">
-              {item.value}
-            </span>
-            <span className="text-xs text-slate block mt-0.5">{item.label}</span>
-          </div>
-        ))}
-      </div>
-
-      {/* Incoming Job Requests (Animated) */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-base font-bold text-charcoal font-heading flex items-center gap-2">
-            <BellRing className="w-4 h-4 text-electric animate-bounce" />
-            Incoming Job Opportunities ({incomingRequests.length})
-          </h3>
-          <span
-            onClick={() => navigate('/technician/requests')}
-            className="text-xs font-semibold text-electric cursor-pointer hover:underline"
+        )}
+        {n === 3 && (
+          <button className="primary" onClick={() => advance('technician_arrived')}>
+            Mark arrival
+          </button>
+        )}
+        {n === 4 && (
+          <button className="primary" onClick={() => advance('inspection_started')}>
+            Begin inspection
+          </button>
+        )}
+        {n === 5 && (
+          <form
+            className="stack"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (!j.technicianId || !advice.trim() || amount === null || (+parts > 0 && !part.trim())) return
+              submitEstimate({ bookingId: j.id, technicianId: j.technicianId, diagnosis: advice.trim(), items })
+            }}
           >
-            View all →
-          </span>
+            <h3>Inspection checklist</h3>
+            {tasks.map((t, i) => (
+              <label className="check" key={t}>
+                <input
+                  type="checkbox"
+                  checked={checks[i]}
+                  required
+                  onChange={() => setChecks(checks.map((c, k) => (i === k ? !c : c)))}
+                />
+                {t}
+              </label>
+            ))}
+            <label className="field">
+              Findings for this draft
+              <textarea
+                rows={2}
+                required
+                maxLength={300}
+                value={advice}
+                onChange={(e) => update(e.target.value)}
+              />
+            </label>
+            <div className="duo">
+              <label className="field">
+                Labour (₹)
+                <input
+                  type="number"
+                  required
+                  min="0"
+                  max="99999999.99"
+                  step="0.01"
+                  value={labour}
+                  onChange={(e) => pay(e.target.value)}
+                />
+              </label>
+              <label className="field">
+                Parts (₹)
+                <input
+                  type="number"
+                  required
+                  min="0"
+                  max="99999999.99"
+                  step="0.01"
+                  value={parts}
+                  onChange={(e) => price(e.target.value)}
+                />
+              </label>
+            </div>
+            {+parts > 0 && (
+              <label className="field">
+                Part name
+                <input
+                  maxLength={45}
+                  required
+                  pattern=".*\S.*"
+                  value={part}
+                  onChange={(e) => name(e.target.value)}
+                />
+              </label>
+            )}
+            <p>
+              Inspection · ₹{j.inspection} separate<br />
+              Repair estimate · {amount === null ? 'Check the amounts' : '₹' + amount}
+            </p>
+            <button className="primary" disabled={amount === null || !advice.trim() || (+parts > 0 && !part.trim())}>
+              Send demo estimate
+            </button>
+          </form>
+        )}
+        {n === 6 && (
+          <div className="notice">
+            Waiting for approval. Open My bookings in Customer view to review this estimate.
+          </div>
+        )}
+        {n === 7 && (
+          <button className="primary" onClick={() => advance('repair_in_progress')}>
+            Begin approved repair
+          </button>
+        )}
+        {n === 8 && (
+          <>
+            <label className="check">
+              <input type="checkbox" checked={review} onChange={() => ask(!review)} />
+              Work and final test complete
+            </label>
+            <p className="notice">After testing, the customer can pay the approved estimate in My bookings. Payment closes the job.</p>
+            <button className="primary" disabled={!review} onClick={close}>Finish visit</button>
+          </>
+        )}
+        {n === 9 && (
+          <p className="row ok">
+            <Check />
+            Demo job marked complete
+          </p>
+        )}
+        <button className="secondary" onClick={close}>
+          Close visit
+        </button>
+      </div>
+    </Dialog>
+  )
+}
+export default function TechnicianOverview() {
+  const navigate = useNavigate()
+  const user = useAuthStore(state => state.user)
+  const { payments, acceptBooking, toggleTechnicianOnline } = useDataStore()
+  const tech = useCurrentTechnician()
+  const jobs = useJobs()
+  const [pick, select] = useState('')
+  const [reject, skip] = useState('')
+  const [declined, decline] = useState<string[]>([])
+  const [list, view] = useState('Active')
+  if (tech?.approval_status !== 'approved') return <p role="status">An approved technician profile is required to take jobs.</p>
+  const online = tech.is_online
+  const pending = jobs.filter(j => [0, 1].includes(stage(j.status)) && !declined.includes(j.id))
+  const assigned = jobs.filter(j => j.technicianId === tech.id)
+  const active = assigned.filter(j => stage(j.status) > 1 && stage(j.status) < 9)
+  const shown = list === 'Active' ? active : assigned.filter(j => j.status === 'completed')
+  const visit = assigned.find(j => j.id === pick)
+  const paid = payments.filter(payment => payment.payment_status === 'completed' &&
+    assigned.some(job => job.id === payment.booking_id))
+  const gross = paid.reduce((sum, payment) => sum + payment.amount, 0)
+  return (
+    <>
+      <div className="row between wrap page-heading">
+        <div>
+          <p className="kicker">Technician · Demo shift</p>
+          <h1>{user?.full_name.split(' ')[0]}’s workday</h1>
         </div>
-
-        {incomingRequests.length === 0 ? (
-          <div className="p-8 rounded-2xl bg-white border border-border text-center text-sm text-slate">
-            No pending incoming requests in your radius right now. Keep your status Online to receive requests!
+        <button
+          role="switch"
+          aria-label="Available for jobs"
+          aria-checked={online}
+          className="toggle"
+          onClick={() => toggleTechnicianOnline(tech.id)}
+        >
+          <i />
+          {online ? 'Online' : 'Offline'}
+        </button>
+      </div>
+      <div className="metrics surface">
+        {(
+          [
+            [CalendarCheck, 'Active jobs', active.length],
+            [Wallet, 'Payments', '₹' + gross.toLocaleString('en-IN')],
+            [Star, 'Rating', tech.rating_avg + ' / 5'],
+          ] as const
+        ).map(([Glyph, t, v]) => {
+          return (
+            <button key={t} onClick={() => navigate(t === 'Active jobs' ? '/technician/active' : t === 'Rating' ? '/technician/reviews' : '/technician/earnings')}>
+              <Glyph />
+              <span>{String(t)}</span>
+              <b>{String(v)}</b>
+            </button>
+          )
+        })}
+      </div>
+      <div className="split section tech">
+        <section>
+          <div className="row section-title">
+            <h2>New requests</h2>
+            <span className="badge">{online ? pending.length : 0}</span>
           </div>
-        ) : (
-          <div className="grid md:grid-cols-2 gap-4">
-            {incomingRequests.map((req) => (
-              <motion.div
-                key={req.id}
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="p-5 rounded-2xl bg-white border-2 border-electric/30 shadow-md space-y-4"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono font-bold text-slate">
-                      {req.booking_ref}
-                    </span>
-                    <span className="text-xs font-bold px-2 py-0.5 rounded bg-electric/10 text-electric">
-                      ~3.2 km away
-                    </span>
+          <div className="stack">
+            {online && pending.length ? (
+              pending.map((j) => (
+                <div key={j.id} className="surface pad stack">
+                  <div className="row">
+                    <div className="job-art">
+                      <Product device={j.device} issue={j.issue} />
+                    </div>
+                    <div>
+                      <small>{j.reference}</small>
+                      <h3>{catalog[j.device].name}</h3>
+                      <p>{j.issue}</p>
+                    </div>
                   </div>
-                  <span className="font-mono font-bold text-sm text-charcoal">
-                    Inspection: ₹{req.inspection_fee}
-                  </span>
+                  <div className="stack tight">
+                    <p className="row meta">
+                      <MapPin />
+                      {j.place}
+                    </p>
+                    <p className="row meta">
+                      <Clock3 />
+                      {j.when} · {j.slot}
+                    </p>
+                  </div>
+                  <div className="row between line">
+                    <span>Inspection fee</span>
+                    <strong>₹{j.inspection}</strong>
+                  </div>
+                  <div className="row">
+                    <button className="secondary grow" onClick={() => skip(j.id)}>
+                      Decline
+                    </button>
+                    <button
+                      className="primary grow"
+                      onClick={() =>
+                        acceptBooking(j.id, tech.id)
+                      }
+                    >
+                      Accept job
+                    </button>
+                  </div>
                 </div>
-
-                <div>
-                  <h4 className="font-bold text-sm text-charcoal">{req.service?.name}</h4>
-                  <p className="text-xs text-slate mt-1 line-clamp-2">
-                    {req.problem_description}
+              ))
+            ) : (
+              <Blank>
+                {online
+                  ? 'No open requests. Try booking a visit in Customer view.'
+                  : 'Go online to see new requests.'}
+              </Blank>
+            )}
+          </div>
+        </section>
+        <section>
+          <div className="row between wrap section-title">
+            <h2>My jobs</h2>
+            <div className="seg">
+              {['Active', 'Completed'].map((t) => (
+                <button key={t} aria-pressed={list === t} onClick={() => view(t)}>
+                  {t}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="surface stack pad">
+            {shown.map((j) => (
+              <article className="stack job-item" key={j.id}>
+                <div className="row between wrap">
+                  <strong>{j.reference}</strong>
+                  <Badge job={j} />
+                </div>
+                <h3>
+                  {catalog[j.device].name} · {j.issue}
+                </h3>
+                <div className="stack tight">
+                  <p className="row meta">
+                    <MapPin />
+                    {j.place}
+                  </p>
+                  <p className="row meta">
+                    <Clock3 />
+                    {j.when} · {j.slot}
                   </p>
                 </div>
-
-                <div className="text-xs text-slate space-y-1">
-                  <div className="flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-slate" />
-                    <span>{req.address?.city || 'Bengaluru'} - {req.address?.pincode}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-slate" />
-                    <span>Slot: {req.preferred_date} ({req.preferred_time_slot})</span>
-                  </div>
-                </div>
-
-                <div className="pt-2 flex gap-3">
-                  <Button
-                    size="sm"
-                    fullWidth
-                    onClick={() => acceptBooking(req.id, currentTech.id)}
-                  >
-                    Accept Job
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    fullWidth
-                    onClick={() => alert('Request skipped')}
-                  >
-                    Decline
-                  </Button>
-                </div>
-              </motion.div>
+                <button className="secondary" onClick={() => select(j.id)}>
+                  <ClipboardList size={18} />
+                  Open visit
+                </button>
+              </article>
             ))}
+            {!shown.length && <Blank>No jobs here yet.</Blank>}
           </div>
-        )}
+        </section>
       </div>
-
-      {/* Active Work In Progress */}
-      <div className="space-y-4">
-        <h3 className="text-base font-bold text-charcoal font-heading flex items-center gap-2">
-          <Briefcase className="w-4 h-4 text-mint" />
-          Active Assigned Jobs ({activeJobs.length})
-        </h3>
-
-        {activeJobs.length === 0 ? (
-          <div className="p-8 rounded-2xl bg-white border border-border text-center text-sm text-slate">
-            No active jobs in progress. Accept incoming requests above to begin jobs.
+      {visit && <Visit key={visit.id} j={visit} close={() => select('')} />}
+      {reject && (
+        <Dialog title="Decline request?" close={() => skip('')}>
+          <div className="stack">
+            <p>
+              {pending.find(job => job.id === reject)?.reference} will leave your queue. The customer request stays open for another technician.
+            </p>
+            <button
+              className="danger"
+              onClick={() => {
+                decline([...declined, reject])
+                skip('')
+              }}
+            >
+              Decline request
+            </button>
           </div>
-        ) : (
-          <div className="space-y-3">
-            {activeJobs.map((job) => (
-              <div
-                key={job.id}
-                className="p-5 rounded-2xl bg-white border border-border flex flex-col md:flex-row md:items-center justify-between gap-4"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono font-bold text-charcoal">{job.booking_ref}</span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-warning/15 text-warning uppercase">
-                      {job.status.replace('_', ' ')}
-                    </span>
-                  </div>
-                  <h4 className="font-bold text-sm text-charcoal">{job.service?.name}</h4>
-                  <p className="text-xs text-slate">
-                    Customer: {job.address?.address_line1}, {job.address?.city}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <Button
-                    size="sm"
-                    onClick={() => navigate('/technician/active')}
-                    iconRight={<ArrowRight className="w-4 h-4" />}
-                  >
-                    Manage Job Workflow
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  );
+        </Dialog>
+      )}
+    </>
+  )
 }

@@ -1,8 +1,9 @@
+import { Paint, Scene } from '@/components/repair/Art';
 import { isDemo } from '@/lib/supabase';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { Wrench, Mail, Lock, User, Phone, ArrowRight, Briefcase, MapPin } from 'lucide-react';
+import { Mail, Lock, User, Phone, ArrowRight, Briefcase, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { useAuthStore } from '@/stores/authStore';
@@ -109,22 +110,18 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen bg-ivory flex">
       {/* Left branding panel */}
-      <div className="hidden lg:flex lg:w-5/12 bg-midnight relative flex-col justify-between p-10">
-        <div className="absolute inset-0">
-          <div className="absolute top-1/3 right-0 w-[400px] h-[400px] rounded-full bg-electric/5 blur-[100px]" />
-        </div>
+      <div className="hidden lg:flex lg:w-5/12 bg-[#e2f0ff] relative flex-col justify-between p-10">
         <div className="relative">
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 bg-electric rounded-lg flex items-center justify-center">
-              <Wrench className="w-5 h-5 text-white" />
-            </div>
-            <span className="text-xl font-extrabold font-heading text-white tracking-tight">
+            <img src="/favicon.svg" alt="" width="38" height="38" />
+            <span className="text-xl font-extrabold font-heading text-midnight tracking-tight">
               Fix<span className="text-electric">Now</span>
             </span>
           </Link>
         </div>
+        <div className="fixnow auth-art"><Paint /><Scene /></div>
         <div className="relative">
-          <h2 className="text-3xl font-bold text-white font-heading leading-tight">
+          <h2 className="text-3xl font-bold text-midnight font-heading leading-tight">
             {isTechnician ? 'Grow Your Repair Business' : 'Get Your Appliances Fixed'}
           </h2>
           <p className="mt-3 text-slate text-sm leading-relaxed">
@@ -148,9 +145,7 @@ export default function RegisterPage() {
         >
           <div className="lg:hidden mb-8">
             <Link to="/" className="flex items-center gap-2.5">
-              <div className="w-9 h-9 bg-electric rounded-lg flex items-center justify-center">
-                <Wrench className="w-5 h-5 text-white" />
-              </div>
+              <img src="/favicon.svg" alt="" width="38" height="38" />
               <span className="text-xl font-extrabold font-heading text-midnight tracking-tight">
                 Fix<span className="text-electric">Now</span>
               </span>
@@ -246,10 +241,11 @@ export default function RegisterPage() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-sm font-medium text-charcoal">
+                  <label htmlFor="certifications" className="block text-sm font-medium text-charcoal">
                     Appliance Specialties & Certifications
                   </label>
                   <textarea
+                    id="certifications"
                     rows={2}
                     placeholder="e.g. Split AC installation & gas refill, LG/Samsung washing machine repairs..."
                     value={form.bio}
@@ -294,8 +290,8 @@ export default function RegisterPage() {
 
           <p className="mt-6 text-xs text-center text-slate">
             By registering, you agree to our{' '}
-            <Link to="/terms" className="text-electric hover:underline">Terms</Link> and{' '}
-            <Link to="/privacy" className="text-electric hover:underline">Privacy Policy</Link>.
+            <Link to="/terms" className="text-electric underline underline-offset-2">Terms</Link> and{' '}
+            <Link to="/privacy" className="text-electric underline underline-offset-2">Privacy Policy</Link>.
           </p>
         </motion.div>
       </div>

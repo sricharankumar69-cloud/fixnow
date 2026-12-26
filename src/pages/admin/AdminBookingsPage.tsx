@@ -33,6 +33,7 @@ export default function AdminBookingsPage() {
         <div className="relative flex-1">
           <Search className="w-4 h-4 text-slate absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
+            aria-label="Search by reference or appliance"
             type="text"
             placeholder="Search by booking reference or appliance..."
             value={search}
@@ -42,6 +43,7 @@ export default function AdminBookingsPage() {
         </div>
 
         <select
+          aria-label="Booking status"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           className="p-2.5 rounded-xl border border-border bg-white text-xs font-semibold text-charcoal"
@@ -55,7 +57,7 @@ export default function AdminBookingsPage() {
       </div>
 
       <div className="bg-white rounded-3xl border border-border overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto focus-visible:outline-offset-[-3px]" tabIndex={0} role="region" aria-label="Bookings">
           <table className="w-full text-left text-xs">
             <thead className="bg-ivory border-b border-border text-slate">
               <tr>
@@ -79,16 +81,15 @@ export default function AdminBookingsPage() {
                     <td className="p-4 font-semibold text-charcoal">{b.service?.name}</td>
                     <td className="p-4 text-slate">
                       {b.technician?.profile?.full_name || (
-                        <span className="text-warning">Unassigned</span>
+                        <span className="text-amber-900">Unassigned</span>
                       )}
                     </td>
                     <td className="p-4 text-slate">{b.preferred_date}</td>
                     <td className="p-4">
                       <span
-                        className="px-2.5 py-0.5 rounded-full font-bold text-[10px]"
+                        className="px-2.5 py-0.5 rounded-full font-bold text-xs text-charcoal"
                         style={{
                           backgroundColor: `${statusCfg.color}15`,
-                          color: statusCfg.color,
                         }}
                       >
                         {statusCfg.label}

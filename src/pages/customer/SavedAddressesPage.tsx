@@ -82,8 +82,9 @@ export default function SavedAddressesPage() {
       <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} title="Add Service Address">
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div>
-            <label className="block font-semibold text-charcoal mb-1">Address Label</label>
+            <label htmlFor="address-label" className="block font-semibold text-charcoal mb-1">Address Label</label>
             <input
+              id="address-label"
               type="text"
               value={label}
               onChange={(e) => setLabel(e.target.value)}
@@ -94,8 +95,9 @@ export default function SavedAddressesPage() {
           </div>
 
           <div>
-            <label className="block font-semibold text-charcoal mb-1">Street Address</label>
+            <label htmlFor="street-address" className="block font-semibold text-charcoal mb-1">Street Address</label>
             <input
+              id="street-address"
               type="text"
               value={line1}
               onChange={(e) => setLine1(e.target.value)}
@@ -107,8 +109,9 @@ export default function SavedAddressesPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-charcoal mb-1">City</label>
+              <label htmlFor="city" className="block font-semibold text-charcoal mb-1">City</label>
               <input
+                id="city"
                 type="text"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
@@ -117,8 +120,9 @@ export default function SavedAddressesPage() {
               />
             </div>
             <div>
-              <label className="block font-semibold text-charcoal mb-1">PIN Code</label>
+              <label htmlFor="pincode" className="block font-semibold text-charcoal mb-1">PIN Code</label>
               <input
+                id="pincode"
                 type="text"
                 value={pincode}
                 onChange={(e) => setPincode(e.target.value)}

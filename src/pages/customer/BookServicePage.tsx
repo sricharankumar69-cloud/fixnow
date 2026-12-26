@@ -221,7 +221,7 @@ export default function BookServicePage() {
                 <div
                   className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ${
                     isCompleted
-                      ? 'bg-mint text-white'
+                      ? 'bg-success text-white'
                       : isCurrent
                       ? 'bg-electric text-white ring-4 ring-electric/20'
                       : 'bg-white border-2 border-border text-slate'
@@ -267,7 +267,9 @@ export default function BookServicePage() {
                   const Icon = categoryIcons[cat.icon] || Snowflake;
                   const isSelected = selectedCategory === cat.id;
                   return (
-                    <motion.div
+                    <motion.button
+                      type="button"
+                      aria-pressed={isSelected}
                       key={cat.id}
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
@@ -276,21 +278,21 @@ export default function BookServicePage() {
                         const firstSrv = services.find((s) => s.category_id === cat.id);
                         if (firstSrv) setSelectedService(firstSrv.id);
                       }}
-                      className={`p-4 rounded-2xl border-2 cursor-pointer transition-all flex flex-col items-center text-center ${
+                      className={`w-full p-4 rounded-2xl border-2 cursor-pointer transition-all flex flex-col items-center text-center ${
                         isSelected
                           ? 'border-electric bg-electric/5 shadow-xs'
                           : 'border-border hover:border-slate/40 bg-white'
                       }`}
                     >
-                      <div
+                      <span
                         className={`w-12 h-12 rounded-xl flex items-center justify-center mb-3 ${
                           isSelected ? 'bg-electric text-white' : 'bg-ivory text-charcoal'
                         }`}
                       >
                         <Icon className="w-6 h-6" />
-                      </div>
+                      </span>
                       <span className="text-sm font-semibold text-charcoal">{cat.name}</span>
-                    </motion.div>
+                    </motion.button>
                   );
                 })}
               </div>
@@ -323,26 +325,28 @@ export default function BookServicePage() {
                   filteredServices.map((srv) => {
                     const isSelected = selectedService === srv.id;
                     return (
-                      <div
+                      <button
+                        type="button"
+                        aria-pressed={isSelected}
                         key={srv.id}
                         onClick={() => setSelectedService(srv.id)}
-                        className={`p-4 rounded-2xl border-2 cursor-pointer transition-all flex items-center justify-between ${
+                        className={`w-full text-left p-4 rounded-2xl border-2 cursor-pointer transition-all flex items-center justify-between ${
                           isSelected
                             ? 'border-electric bg-electric/5'
                             : 'border-border hover:border-slate/40 bg-white'
                         }`}
                       >
-                        <div>
-                          <h4 className="font-semibold text-sm text-charcoal">{srv.name}</h4>
-                          <p className="text-xs text-slate mt-1">{srv.description}</p>
-                        </div>
-                        <div className="text-right pl-4">
+                        <span>
+                          <span className="block font-semibold text-sm text-charcoal">{srv.name}</span>
+                          <span className="block text-xs text-slate mt-1">{srv.description}</span>
+                        </span>
+                        <span className="text-right pl-4">
                           <span className="text-xs text-slate block">Inspection</span>
-                          <span className="font-bold text-sm text-electric">
+                          <span className="block font-bold text-sm text-electric">
                             ₹{srv.base_inspection_fee}
                           </span>
-                        </div>
-                      </div>
+                        </span>
+                      </button>
                     );
                   })
                 )}
@@ -370,10 +374,9 @@ export default function BookServicePage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-charcoal mb-2">
-                  Problem Description
-                </label>
+                <label htmlFor="problem-description" className="block text-xs font-semibold text-charcoal mb-2">Problem Description</label>
                 <textarea
+                  id="problem-description"
                   rows={4}
                   value={problemDescription}
                   onChange={(e) => setProblemDescription(e.target.value)}
@@ -384,28 +387,26 @@ export default function BookServicePage() {
 
               {/* Photo Upload Simulation */}
               <div>
-                <label className="block text-xs font-semibold text-charcoal mb-2">
-                  Appliance / Error Photos (Optional)
-                </label>
-                <div
+                <p className="block text-xs font-semibold text-charcoal mb-2">Appliance / Error Photos (Optional)</p>
+                <button type="button"
                   onClick={() =>
                     setProblemImages([
                       'https://images.unsplash.com/photo-1585338107529-13afc5f02586?w=400',
                     ])
                   }
-                  className="border-2 border-dashed border-border rounded-2xl p-6 text-center cursor-pointer hover:border-electric transition-colors bg-ivory/50"
+                  className="w-full border-2 border-dashed border-border rounded-2xl p-6 text-center cursor-pointer hover:border-electric transition-colors bg-ivory/50"
                 >
                   <Upload className="w-8 h-8 text-slate mx-auto mb-2" />
-                  <p className="text-xs font-semibold text-charcoal">
-                    Click to add photograph of the appliance or model label
-                  </p>
-                  <p className="text-[11px] text-slate mt-0.5">PNG, JPG up to 5MB</p>
+                  <span className="block text-xs font-semibold text-charcoal">
+                    Attach a sample appliance photo
+                  </span>
+                  <span className="block text-xs text-slate mt-0.5">Demo attachment</span>
                   {problemImages.length > 0 && (
                     <span className="mt-2 inline-block px-2.5 py-1 rounded bg-mint/15 text-success text-[11px] font-semibold">
-                      ✓ 1 Photo Attached
+                      ✓ Sample photo attached
                     </span>
                   )}
-                </div>
+                </button>
               </div>
             </motion.div>
           )}
@@ -446,6 +447,7 @@ export default function BookServicePage() {
                   <h4 className="text-xs font-bold text-charcoal uppercase">Add New Address</h4>
                   <input
                     type="text"
+                    aria-label="Street address, Flat / House No."
                     placeholder="Street address, Flat / House No."
                     value={newAddressLine}
                     onChange={(e) => setNewAddressLine(e.target.value)}
@@ -455,6 +457,7 @@ export default function BookServicePage() {
                   <div className="grid grid-cols-2 gap-3">
                     <input
                       type="text"
+                      aria-label="City"
                       placeholder="City"
                       value={newCity}
                       onChange={(e) => setNewCity(e.target.value)}
@@ -462,6 +465,7 @@ export default function BookServicePage() {
                     />
                     <input
                       type="text"
+                      aria-label="Pincode"
                       placeholder="Pincode"
                       value={newPincode}
                       onChange={(e) => setNewPincode(e.target.value)}
@@ -478,10 +482,12 @@ export default function BookServicePage() {
                 {addresses.map((addr) => {
                   const isSelected = selectedAddressId === addr.id;
                   return (
-                    <div
+                    <button
+                      type="button"
+                      aria-pressed={isSelected}
                       key={addr.id}
                       onClick={() => setSelectedAddressId(addr.id)}
-                      className={`p-4 rounded-2xl border-2 cursor-pointer transition-all flex items-start gap-3 ${
+                      className={`w-full text-left p-4 rounded-2xl border-2 cursor-pointer transition-all flex items-start gap-3 ${
                         isSelected
                           ? 'border-electric bg-electric/5'
                           : 'border-border hover:border-slate/40 bg-white'
@@ -492,18 +498,18 @@ export default function BookServicePage() {
                           isSelected ? 'text-electric' : 'text-slate'
                         }`}
                       />
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2">
+                      <span className="flex-1">
+                        <span className="flex items-center gap-2">
                           <span className="font-bold text-xs text-charcoal">{addr.label}</span>
                           {addr.is_default && (
                             <span className="text-[10px] bg-electric/10 text-electric px-1.5 py-0.5 rounded font-semibold">
                               Default
                             </span>
                           )}
-                        </div>
-                        <p className="text-xs text-slate mt-0.5">{addr.address_line1}, {addr.city} - {addr.pincode}</p>
-                      </div>
-                    </div>
+                        </span>
+                        <span className="block text-xs text-slate mt-0.5">{addr.address_line1}, {addr.city} - {addr.pincode}</span>
+                      </span>
+                    </button>
                   );
                 })}
               </div>
@@ -530,10 +536,9 @@ export default function BookServicePage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-charcoal mb-2">
-                  Preferred Date
-                </label>
+                <label htmlFor="visit-date" className="block text-xs font-semibold text-charcoal mb-2">Preferred Date</label>
                 <input
+                  id="visit-date"
                   type="date"
                   min={new Date().toISOString().split('T')[0]}
                   value={preferredDate}
@@ -543,24 +548,24 @@ export default function BookServicePage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-charcoal mb-2">
-                  Available Time Slots
-                </label>
+                <p className="block text-xs font-semibold text-charcoal mb-2">Available Time Slots</p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {TIME_SLOTS.map((slot) => {
                     const isSelected = preferredTimeSlot === slot;
                     return (
-                      <div
+                      <button
+                        type="button"
+                        aria-pressed={isSelected}
                         key={slot}
                         onClick={() => setPreferredTimeSlot(slot)}
-                        className={`p-3 rounded-xl border text-center text-xs font-medium cursor-pointer transition-all ${
+                        className={`w-full p-3 rounded-xl border text-center text-xs font-medium cursor-pointer transition-all ${
                           isSelected
                             ? 'border-electric bg-electric text-white font-bold shadow-xs'
                             : 'border-border bg-ivory text-charcoal hover:border-slate/40'
                         }`}
                       >
                         {slot}
-                      </div>
+                      </button>
                     );
                   })}
                 </div>

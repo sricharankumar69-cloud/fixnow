@@ -1,27 +1,24 @@
 @import "tailwindcss";
+@import "./repair.css";
+@source not "../../design-references";
 
 @theme {
-  --color-midnight: #101C2C;
+  --color-midnight: #102342;
   --color-navy: #172A42;
-  --color-electric: #2563EB;
+  --color-electric: #1554DE;
   --color-bright-blue: #3B82F6;
   --color-mint: #28C99A;
-  --color-ivory: #F8FAFC;
-  --color-charcoal: #172033;
-  --color-slate: #718096;
+  --color-ivory: #F7F9FC;
+  --color-charcoal: #102342;
+  --color-slate: #53637B;
   --color-border: #E5EAF0;
-  --color-success: #16A36A;
+  --color-success: #067457;
   --color-warning: #F5A623;
-  --color-error: #E05252;
+  --color-error: #AD3042;
   --font-heading: 'Manrope', system-ui, sans-serif;
   --font-body: 'Inter', system-ui, sans-serif;
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
 
 html {
   scroll-behavior: smooth;
@@ -33,14 +30,9 @@ body {
   font-family: var(--font-body);
   color: var(--color-charcoal);
   background: var(--color-ivory);
-  line-height: 1.6;
+  line-height: 1.5;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading);
-  line-height: 1.2;
-  font-weight: 700;
-}
 
 /* Scrollbar */
 ::-webkit-scrollbar {

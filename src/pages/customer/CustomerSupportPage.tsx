@@ -29,7 +29,7 @@ export default function CustomerSupportPage() {
           <Phone className="w-5 h-5 text-electric" />
           <h3 className="font-bold text-sm text-charcoal">Helpline Support</h3>
           <p className="text-xs text-slate">+91 123 456 7890</p>
-          <span className="text-[10px] text-mint font-semibold block">9 AM - 9 PM Everyday</span>
+          <span className="text-xs text-success font-semibold block">9 AM - 9 PM Everyday</span>
         </div>
 
         <div className="p-5 rounded-2xl bg-white border border-border space-y-2">
@@ -43,7 +43,7 @@ export default function CustomerSupportPage() {
           <HelpCircle className="w-5 h-5 text-electric" />
           <h3 className="font-bold text-sm text-charcoal">Warranty Claims</h3>
           <p className="text-xs text-slate">claims@fixnow.in</p>
-          <span className="text-[10px] text-mint font-semibold block">30-day coverage</span>
+          <span className="text-xs text-success font-semibold block">30-day coverage</span>
         </div>
       </div>
 
@@ -60,8 +60,9 @@ export default function CustomerSupportPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <h3 className="font-bold text-base text-charcoal font-heading">Raise a Ticket</h3>
             <div>
-              <label className="block text-xs font-semibold text-charcoal mb-1">Subject</label>
+              <label htmlFor="ticket-subject" className="block text-xs font-semibold text-charcoal mb-1">Subject</label>
               <input
+                id="ticket-subject"
                 type="text"
                 placeholder="e.g. Question about booking FXN-20491"
                 value={subject}
@@ -72,8 +73,9 @@ export default function CustomerSupportPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-charcoal mb-1">Detailed Message</label>
+              <label htmlFor="ticket-message" className="block text-xs font-semibold text-charcoal mb-1">Detailed Message</label>
               <textarea
+                id="ticket-message"
                 rows={4}
                 placeholder="Describe your issue or concern..."
                 value={message}

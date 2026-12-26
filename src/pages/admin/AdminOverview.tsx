@@ -1,175 +1,245 @@
-import { useNavigate } from 'react-router-dom';
-import { motion } from 'motion/react';
-import {
-  Users,
-  UserCheck,
-  UserCog,
-  ClipboardList,
-  DollarSign,
-  TrendingUp,
-  Percent,
-  AlertTriangle,
-  ArrowRight,
-  ShieldCheck,
-  CheckCircle2,
-} from 'lucide-react';
-import { Button } from '@/components/ui/Button';
-import { useDataStore } from '@/stores/dataStore';
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { CheckCircle2, ClipboardCheck, IndianRupee, MapPinned, Search, Settings2, Download, ShieldCheck } from 'lucide-react'
+import { useDataStore } from '@/stores/dataStore'
+import { catalog, day, label, dateKey } from '@/components/repair/model'
+import { useJobs } from '@/components/repair/jobs'
+import { Badge, Blank, Dialog, Select } from '@/components/repair/ui'
 
-export default function AdminOverview() {
-  const navigate = useNavigate();
-  const { technicians, bookings, payments, platformCommission } = useDataStore();
-
-  const pendingApprovals = technicians.filter((t) => t.approval_status === 'pending');
-  const approvedTechnicians = technicians.filter((t) => t.approval_status === 'approved');
-  const activeBookings = bookings.filter((b) => b.status !== 'completed' && b.status !== 'cancelled');
-  const completedBookings = bookings.filter((b) => b.status === 'completed');
-
-  const totalGMV = payments.reduce((sum, p) => sum + p.amount, 0) + 12500;
-  const platformRevenue = Math.round((totalGMV * platformCommission) / 100);
-
+function Chart() {
+  const [period, toggle] = useState('7 days')
+  const payments = useDataStore(state => state.payments)
+  const days = period === '7 days' ? 7 : 14
+  const points = Array.from({ length: days }, (_, index) => {
+    const key = dateKey(index - days + 1)
+    return payments.reduce((sum, payment) => {
+      const date = new Date(payment.created_at)
+      const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
+      return local === key && payment.payment_status === 'completed' ? sum + payment.amount : sum
+    }, 0)
+  })
+  const sum = points.reduce((p, c) => p + c, 0)
   return (
-    <div className="max-w-6xl mx-auto space-y-8 pb-12">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <section className="surface pad stack">
+      <div className="row between wrap">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-extrabold text-charcoal font-heading">
-              Platform Operations Center
-            </h1>
-            <span className="text-[10px] font-mono bg-midnight text-white px-2 py-0.5 rounded font-bold">
-              SUPERADMIN
-            </span>
-          </div>
-          <p className="text-sm text-slate mt-1">
-            Real-time marketplace health, technician verification queue, and transactional GMV.
-          </p>
+          <p>Service payments</p>
+          <h2>₹{sum.toLocaleString('en-IN')}</h2>
         </div>
-
-        {pendingApprovals.length > 0 && (
-          <Button
-            size="sm"
-            variant="mint"
-            onClick={() => navigate('/admin/approvals')}
-            icon={<UserCog className="w-4 h-4" />}
-          >
-            Review {pendingApprovals.length} Pending Technician{pendingApprovals.length > 1 ? 's' : ''}
-          </Button>
-        )}
-      </div>
-
-      {/* Metrics Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {[
-          { label: 'Registered Customers', value: '1,280', icon: Users, color: 'text-electric', bg: 'bg-electric/10' },
-          { label: 'Verified Technicians', value: approvedTechnicians.length.toString(), icon: UserCheck, color: 'text-mint', bg: 'bg-mint/10' },
-          { label: 'Pending Approvals', value: pendingApprovals.length.toString(), icon: UserCog, color: 'text-warning', bg: 'bg-warning/10' },
-          { label: 'Active Live Bookings', value: activeBookings.length.toString(), icon: ClipboardList, color: 'text-electric', bg: 'bg-electric/10' },
-          { label: 'Completed Repairs', value: completedBookings.length.toString(), icon: CheckCircle2, color: 'text-success', bg: 'bg-success/10' },
-          { label: 'Total Platform GMV', value: `₹${totalGMV.toLocaleString()}`, icon: DollarSign, color: 'text-charcoal', bg: 'bg-ivory' },
-          { label: 'Platform Net Revenue', value: `₹${platformRevenue.toLocaleString()}`, icon: TrendingUp, color: 'text-success', bg: 'bg-mint/15' },
-          { label: 'Active Commission Rate', value: `${platformCommission}%`, icon: Percent, color: 'text-electric', bg: 'bg-electric/10' },
-        ].map((stat) => (
-          <div key={stat.label} className="p-5 rounded-2xl bg-white border border-border">
-            <div className={`w-9 h-9 rounded-xl ${stat.bg} flex items-center justify-center mb-3`}>
-              <stat.icon className={`w-4 h-4 ${stat.color}`} />
-            </div>
-            <div className="text-xl sm:text-2xl font-extrabold text-charcoal font-heading font-mono">
-              {stat.value}
-            </div>
-            <div className="text-xs text-slate mt-0.5">{stat.label}</div>
-          </div>
-        ))}
-      </div>
-
-      {/* Revenue & Booking Velocity Chart (Pure CSS/SVG) */}
-      <div className="bg-white rounded-3xl p-6 lg:p-8 border border-border space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="font-bold text-base text-charcoal font-heading">
-              Weekly Service Volume & Revenue Velocity
-            </h3>
-            <p className="text-xs text-slate mt-0.5">
-              Completed bookings and gross booking revenue over the last 7 days.
-            </p>
-          </div>
-          <span className="text-xs font-mono font-bold text-success bg-mint/15 px-2.5 py-1 rounded-full">
-            ↑ 24% vs Last Week
-          </span>
-        </div>
-
-        {/* Visual Bar Chart */}
-        <div className="pt-4 grid grid-cols-7 gap-2 sm:gap-4 items-end h-48 border-b border-border pb-3">
-          {[
-            { day: 'Mon', count: 18, height: '45%' },
-            { day: 'Tue', count: 24, height: '60%' },
-            { day: 'Wed', count: 22, height: '55%' },
-            { day: 'Thu', count: 31, height: '78%' },
-            { day: 'Fri', count: 28, height: '70%' },
-            { day: 'Sat', count: 42, height: '95%' },
-            { day: 'Sun', count: 36, height: '85%' },
-          ].map((bar) => (
-            <div key={bar.day} className="flex flex-col items-center h-full justify-end group">
-              <span className="text-[10px] font-mono font-bold text-slate mb-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                {bar.count}
-              </span>
-              <motion.div
-                initial={{ height: 0 }}
-                animate={{ height: bar.height }}
-                transition={{ duration: 0.8, ease: 'easeOut' }}
-                className="w-full max-w-[42px] rounded-t-xl bg-electric group-hover:bg-blue-700 transition-colors"
-              />
-              <span className="text-xs font-semibold text-charcoal mt-2">{bar.day}</span>
-            </div>
+        <div className="seg">
+          {['7 days', '14 days'].map((t) => (
+            <button key={t} aria-pressed={period === t} onClick={() => toggle(t)}>
+              {t}
+            </button>
           ))}
         </div>
       </div>
-
-      {/* Recent Bookings Table */}
-      <div className="bg-white rounded-3xl border border-border overflow-hidden">
-        <div className="p-5 border-b border-border flex items-center justify-between">
-          <h3 className="font-bold text-sm text-charcoal font-heading">
-            Live Booking Feed
-          </h3>
-          <span
-            onClick={() => navigate('/admin/bookings')}
-            className="text-xs font-semibold text-electric cursor-pointer hover:underline"
-          >
-            Manage all bookings →
-          </span>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-ivory border-b border-border text-slate">
-              <tr>
-                <th className="p-3.5">Reference</th>
-                <th className="p-3.5">Appliance Service</th>
-                <th className="p-3.5">Date & Slot</th>
-                <th className="p-3.5">Status</th>
-                <th className="p-3.5 text-right">Fee</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {bookings.slice(0, 5).map((bk) => (
-                <tr key={bk.id} className="hover:bg-ivory/50 transition-colors">
-                  <td className="p-3.5 font-mono font-bold text-charcoal">{bk.booking_ref}</td>
-                  <td className="p-3.5 text-charcoal font-medium">{bk.service?.name}</td>
-                  <td className="p-3.5 text-slate">{bk.preferred_date} ({bk.preferred_time_slot})</td>
-                  <td className="p-3.5">
-                    <span className="px-2 py-0.5 rounded-full font-bold uppercase text-[10px] bg-electric/10 text-electric">
-                      {bk.status.replace(/_/g, ' ')}
-                    </span>
-                  </td>
-                  <td className="p-3.5 text-right font-mono font-bold text-charcoal">
-                    ₹{bk.inspection_fee}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <div
+        className="chart"
+        role="img"
+        aria-label={'Daily revenue in rupees, oldest first. ' + points.join(', ')}
+      >
+        {points.map((v, i) => (
+          <div
+            key={i}
+            style={{ height: 100 * v / Math.max(1, ...points) + '%' }}
+            title={day(i - points.length + 1) + ' · ₹' + v}
+          ></div>
+        ))}
       </div>
-    </div>
-  );
+      <div className="row between">
+        <small>{day(1 - points.length)}</small>
+        <small>{day(0)}</small>
+      </div>
+    </section>
+  )
+}
+export default function AdminOverview() {
+  const all = useJobs()
+  const navigate = useNavigate()
+  const [filter, pick] = useState('All statuses'),
+    [q, search] = useState(''),
+    [page, set] = useState(0),
+    [selection, inspect] = useState<string>()
+  const job = all.find(item => item.id === selection)
+  const rows = all.filter(
+    (j) =>
+      (filter === 'All statuses' || label(j.status) === filter) &&
+      [catalog[j.device].name, catalog[j.device].keywords, j.place, j.reference, j.issue]
+        .join(' ')
+        .toLowerCase()
+        .includes(q.trim().toLowerCase()),
+  )
+  const size = 4
+  function download() {
+    const csv = [
+      'Reference,Appliance,Status,Inspection fee,Approved repair,Payment received',
+      ...rows.map((j) =>
+        [j.reference, catalog[j.device].name, label(j.status), j.inspection,
+          j.estimate?.status === 'approved' ? j.estimate.total_amount : '', j.payment?.amount ?? ''].join(
+          ',',
+        ),
+      ),
+    ].join('\r\n')
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'FixNow-bookings.csv'
+    a.click()
+    requestAnimationFrame(() => URL.revokeObjectURL(url))
+  }
+  return (
+    <>
+      <div className="row between wrap page-heading">
+        <div>
+          <p className="kicker">Admin · Demo data</p>
+          <h1>Operations overview</h1>
+        </div>
+        <button className="secondary" onClick={() => navigate('/admin/settings')}>
+          <Settings2 size={18} />
+          Service settings
+        </button>
+      </div>
+      <div className="split admin">
+        <Chart />
+        <section className="surface pad stack">
+          <h2>Operations desk</h2>
+          <div className="quick ops">
+            <button onClick={() => navigate('/admin/approvals')}>
+              <span className="tile">
+                <ClipboardCheck />
+              </span>
+              Verify technicians
+            </button>
+            <button onClick={() => navigate('/admin/pricing')}>
+              <span className="tile mint">
+                <MapPinned />
+              </span>
+              Services & pricing
+            </button>
+            <button onClick={() => navigate('/admin/payments')}>
+              <span className="tile gold">
+                <IndianRupee />
+              </span>
+              Payments & payouts
+            </button>
+            <button onClick={() => navigate('/admin/reports')}>
+              <span className="tile">
+                <ShieldCheck />
+              </span>
+              Reports
+            </button>
+          </div>
+        </section>
+      </div>
+      <section className="surface pad section stack">
+        <div className="row between wrap">
+          <h2>Bookings ({rows.length})</h2>
+          <button className="text" disabled={!rows.length} onClick={download}>
+            <Download size={18} />
+            Export CSV
+          </button>
+        </div>
+        <div className="row wrap filters">
+          <label className="search grow">
+            <Search />
+            <input
+              aria-label="Search bookings"
+              placeholder="ID, appliance or area"
+              value={q}
+              onChange={(e) => {
+                search(e.target.value)
+                set(0)
+              }}
+            />
+          </label>
+          <Select
+            label="Status"
+            value={filter}
+            values={['All statuses', ...new Set(all.map((j) => label(j.status)))]}
+            change={(s) => {
+              pick(s)
+              set(0)
+            }}
+          />
+        </div>
+        {rows.length ? (
+          <>
+            <table>
+              <thead>
+                <tr>
+                  {['Reference', 'Service', 'Visit date', 'Status', 'Details'].map((t) => (
+                    <th key={t}>{t}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.slice(size * page, size * (page + 1)).map((j) => (
+                  <tr key={j.id}>
+                    <th scope="row">{j.reference}</th>
+                    <td>{catalog[j.device].name}</td>
+                    <td>{j.when}</td>
+                    <td>
+                      <Badge job={j} />
+                    </td>
+                    <td>
+                      <button className="text" onClick={() => inspect(j.id)} aria-label={'Open ' + j.reference}>
+                        Open
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="row between">
+              <button className="secondary" disabled={!page} onClick={() => set(page - 1)}>
+                Previous
+              </button>
+              <small aria-live="polite">
+                {page + 1} of {Math.ceil(rows.length / size)}
+              </small>
+              <button
+                className="secondary"
+                disabled={(page + 1) * size >= rows.length}
+                onClick={() => set(page + 1)}
+              >
+                Next
+              </button>
+            </div>
+          </>
+        ) : (
+          <Blank>
+            No matching bookings.
+            <button
+              className="text"
+              onClick={() => {
+                search('')
+                pick('All statuses')
+              }}
+            >
+              Clear filters
+            </button>
+          </Blank>
+        )}
+      </section>
+      {job && (
+        <Dialog title={job.reference} close={() => inspect(undefined)}>
+          <div className="stack">
+            <h3>
+              {catalog[job.device].name} · {job.issue}
+            </h3>
+            <Badge job={job} />
+            <p>
+              {job.when} · {job.slot}
+            </p>
+            <p>{job.place}</p>
+            <p>Inspection fee · ₹{job.inspection}</p>
+            {job.estimate && <p>Repair estimate · ₹{job.estimate.total_amount} · {job.estimate.status}</p>}
+            {job.payment && <p className="row ok"><CheckCircle2 />₹{job.payment.amount} paid · Demo</p>}
+            <button className="secondary" onClick={() => navigate('/admin/bookings')}>Manage bookings</button>
+          </div>
+        </Dialog>
+      )}
+    </>
+  )
 }

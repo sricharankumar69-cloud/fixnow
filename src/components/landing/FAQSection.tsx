@@ -18,6 +18,7 @@ function FAQItem({ question, answer }: FAQProps) {
       className="border border-border rounded-xl overflow-hidden bg-white hover:border-electric/20 transition-colors"
     >
       <button
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
         className="w-full flex items-center justify-between px-5 py-4 text-left cursor-pointer"
       >

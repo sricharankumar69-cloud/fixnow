@@ -12,6 +12,7 @@ export function NotificationsPopover({ role }: NotificationsPopoverProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [readIds, setReadIds] = useState<string[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
+  const bellRef = useRef<HTMLButtonElement>(null);
   const { bookings, technicians } = useDataStore();
 
   useEffect(() => {
@@ -54,12 +55,19 @@ export function NotificationsPopover({ role }: NotificationsPopoverProps) {
   const unreadCount = items.filter((it) => !readIds.includes(it.id)).length;
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} className="relative" onKeyDown={event => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+        bellRef.current?.focus();
+      }
+    }}>
       <button
+        ref={bellRef}
         type="button"
         onClick={() => setIsOpen((v) => !v)}
         aria-label="Notifications"
-        className="p-2.5 rounded-xl text-slate hover:text-charcoal hover:bg-ivory transition-colors relative cursor-pointer"
+        aria-expanded={isOpen}
+        className="icon bell p-2.5 rounded-xl text-slate hover:text-charcoal hover:bg-ivory transition-colors relative cursor-pointer"
       >
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
@@ -74,14 +82,17 @@ export function NotificationsPopover({ role }: NotificationsPopoverProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.97 }}
             transition={{ duration: 0.18 }}
-            className="absolute right-0 mt-2 w-80 bg-white rounded-2xl border border-border shadow-xl overflow-hidden z-50"
+            className="absolute right-0 mt-2 w-80 alert-list bg-white rounded-2xl border border-border shadow-xl overflow-hidden z-50"
           >
             <div className="px-4 py-3 border-b border-border flex items-center justify-between bg-ivory/60">
               <span className="text-xs font-bold text-charcoal font-heading">Notifications</span>
               {unreadCount > 0 && (
                 <button
                   type="button"
-                  onClick={() => setReadIds(items.map((i) => i.id))}
+                  onClick={() => {
+                    setReadIds(items.map(item => item.id));
+                    bellRef.current?.focus();
+                  }}
                   className="text-[11px] font-semibold text-electric hover:underline cursor-pointer"
                 >
                   Mark all read
@@ -99,26 +110,26 @@ export function NotificationsPopover({ role }: NotificationsPopoverProps) {
                 items.map((item) => {
                   const isRead = readIds.includes(item.id);
                   return (
-                    <div
+                    <button
+                      type="button"
+                      aria-pressed={isRead}
                       key={item.id}
                       onClick={() => setReadIds((prev) => [...new Set([...prev, item.id])])}
-                      className={`p-3.5 text-xs cursor-pointer hover:bg-ivory/70 transition-colors flex items-start gap-2.5 ${
-                        isRead ? 'opacity-65' : ''
-                      }`}
+                      className="notification-row"
                     >
-                      <div className="w-7 h-7 rounded-lg bg-electric/10 flex items-center justify-center shrink-0 mt-0.5">
+                      <span className="w-7 h-7 rounded-lg bg-electric/10 flex items-center justify-center shrink-0 mt-0.5">
                         {isRead ? (
                           <CheckCircle2 className="w-3.5 h-3.5 text-mint" />
                         ) : (
                           <Wrench className="w-3.5 h-3.5 text-electric" />
                         )}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-charcoal truncate">{item.title}</p>
-                        <p className="text-slate text-[11px] mt-0.5 capitalize">{item.message}</p>
-                        <span className="text-[10px] text-slate/80 mt-1 block">{item.time}</span>
-                      </div>
-                    </div>
+                      </span>
+                      <span className="flex-1 min-w-0">
+                        <span className="block font-semibold text-charcoal truncate">{item.title}</span>
+                        <span className="block text-slate text-xs mt-0.5 capitalize">{item.message}</span>
+                        <span className="text-xs text-slate mt-1 block">{item.time}</span>
+                      </span>
+                    </button>
                   );
                 })
               )}

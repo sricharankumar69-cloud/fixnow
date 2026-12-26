@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Wrench, Mail, Phone, MapPin } from 'lucide-react';
+import { Mail, Phone, MapPin } from 'lucide-react';
 
 export function Footer() {
   return (
@@ -10,14 +10,12 @@ export function Footer() {
           {/* Brand */}
           <div className="space-y-4">
             <Link to="/" className="flex items-center gap-2.5">
-              <div className="w-9 h-9 bg-electric rounded-lg flex items-center justify-center">
-                <Wrench className="w-5 h-5 text-white" />
-              </div>
+              <img src="/favicon.svg" alt="" width="36" height="36" />
               <span className="text-xl font-extrabold font-heading tracking-tight">
-                Fix<span className="text-electric">Now</span>
+                Fix<span className="text-blue-200">Now</span>
               </span>
             </Link>
-            <p className="text-sm text-slate leading-relaxed max-w-xs">
+            <p className="text-sm text-blue-100 leading-relaxed max-w-xs">
               Connecting you with trusted local repair professionals for your home appliances.
               Fast booking, verified technicians.
             </p>
@@ -41,7 +39,7 @@ export function Footer() {
             <ul className="space-y-2.5">
               {['AC Repair', 'Refrigerator Repair', 'Washing Machine', 'Television Repair', 'Electrical Repairs'].map((service) => (
                 <li key={service}>
-                  <Link to="/#services" className="text-sm text-slate hover:text-white transition-colors">
+                  <Link to="/#services" className="text-sm text-blue-100 hover:text-white transition-colors">
                     {service}
                   </Link>
                 </li>
@@ -61,7 +59,7 @@ export function Footer() {
                 { label: 'Terms & Conditions', to: '/terms' },
               ].map((link) => (
                 <li key={link.label}>
-                  <Link to={link.to} className="text-sm text-slate hover:text-white transition-colors">
+                  <Link to={link.to} className="text-sm text-blue-100 hover:text-white transition-colors">
                     {link.label}
                   </Link>
                 </li>
@@ -74,18 +72,18 @@ export function Footer() {
             <h4 className="text-sm font-semibold uppercase tracking-wider text-white/60 mb-4">Contact</h4>
             <ul className="space-y-3">
               <li className="flex items-start gap-3">
-                <MapPin className="w-4 h-4 text-electric mt-0.5 shrink-0" />
-                <span className="text-sm text-slate">Bengaluru, Karnataka, India</span>
+                <MapPin className="w-4 h-4 text-blue-200 mt-0.5 shrink-0" />
+                <span className="text-sm text-blue-100">Bengaluru, Karnataka, India</span>
               </li>
               <li className="flex items-center gap-3">
-                <Mail className="w-4 h-4 text-electric shrink-0" />
-                <a href="mailto:support@fixnow.in" className="text-sm text-slate hover:text-white transition-colors">
+                <Mail className="w-4 h-4 text-blue-200 shrink-0" />
+                <a href="mailto:support@fixnow.in" className="text-sm text-blue-100 hover:text-white transition-colors">
                   support@fixnow.in
                 </a>
               </li>
               <li className="flex items-center gap-3">
-                <Phone className="w-4 h-4 text-electric shrink-0" />
-                <a href="tel:+911234567890" className="text-sm text-slate hover:text-white transition-colors">
+                <Phone className="w-4 h-4 text-blue-200 shrink-0" />
+                <a href="tel:+911234567890" className="text-sm text-blue-100 hover:text-white transition-colors">
                   +91 123 456 7890
                 </a>
               </li>
@@ -95,12 +93,12 @@ export function Footer() {
 
         {/* Bottom Bar */}
         <div className="py-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-slate">
+          <p className="text-xs text-blue-100">
             &copy; {new Date().getFullYear()} FixNow. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
-            <Link to="/privacy" className="text-xs text-slate hover:text-white transition-colors">Privacy</Link>
-            <Link to="/terms" className="text-xs text-slate hover:text-white transition-colors">Terms</Link>
+            <Link to="/privacy" className="text-xs text-blue-100 hover:text-white transition-colors">Privacy</Link>
+            <Link to="/terms" className="text-xs text-blue-100 hover:text-white transition-colors">Terms</Link>
           </div>
         </div>
       </div>

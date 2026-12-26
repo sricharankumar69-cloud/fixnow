@@ -1,8 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { isDemo, supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/stores/authStore';
 import type { Profile, UserRole } from '@/types/database';
+import { BOOKING_STATUSES } from '@/lib/constants';
 import CustomerSettingsPage from '@/pages/customer/CustomerSettingsPage';
 
 export default function Portal({ role, children }: { role: UserRole; children: ReactNode }) {
@@ -39,14 +40,30 @@ function Account({ user }: { user: Profile }) {
     return () => { active = false; };
   }, []);
   return (
-    <main className="max-w-3xl mx-auto p-6 space-y-6">
-      <h1>{user.full_name}</h1>
-      <button onClick={() => void signOut()}>Sign Out</button>
-      <h2>Recent bookings</h2>
-      <p role="status">{message}</p>
-      <ul>{rows.map(row => <li key={row.booking_ref}>{row.booking_ref} · {row.status}</li>)}</ul>
-      <p>Booking changes and payments are currently unavailable.</p>
-      {user.role === 'customer' && <CustomerSettingsPage />}
-    </main>
+    <>
+      <div className="fixnow">
+        <header>
+          <div className="container head">
+            <Link className="brand row" to="/"><img src="/favicon.svg" alt="" /><span>Fix<em>Now</em></span></Link>
+            <button className="secondary account" onClick={() => void signOut()}>Sign Out</button>
+          </div>
+        </header>
+        <main className="container stack">
+          <div>
+            <p className="kicker">{user.role}</p>
+            <h1>{user.full_name}</h1>
+          </div>
+          <section className="surface pad stack">
+            <h2>Recent bookings</h2>
+            <p role="status">{message}</p>
+            <ul>{rows.map(row => <li className="line wrap" key={row.booking_ref}>
+              <span>{row.booking_ref}</span><strong>{BOOKING_STATUSES[row.status]?.label ?? row.status}</strong>
+            </li>)}</ul>
+            <p>Booking changes and payments are currently unavailable.</p>
+          </section>
+        </main>
+      </div>
+      {user.role === 'customer' && <div className="mx-auto max-w-3xl p-6"><CustomerSettingsPage /></div>}
+    </>
   );
 }

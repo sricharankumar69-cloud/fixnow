@@ -1,0 +1,2317 @@
+@font-face {
+  font-family: Manrope;
+  src: url('/fonts/manrope.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Inter;
+  src: url('/fonts/inter.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+.fixnow {
+  --ink: #102342;
+  --blue: #1554de;
+  --dark: #103da6;
+  --muted: #53637b;
+  --sky: #e2f0ff;
+  --tint: #eff5ff;
+  --line: #dce4ef;
+  --paper: white;
+  --bg: #f7f9fc;
+  --green: #067457;
+  --bad: #ad3042;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --control: 12px;
+  --card: 18px;
+  --hero: 26px;
+  --soft: 0 3px 8px #14326105, 0 1px 2px #0d264307;
+  --float: 0 12px 28px #0e305023;
+  --heading: Manrope, system-ui, sans-serif;
+  --body: Inter, system-ui, sans-serif;
+  --press: 140ms;
+  --page: 170ms;
+  --ease: cubic-bezier(0.25, 0.8, 0.3, 1);
+  font: 400 100%/1.5 var(--body);
+  color: var(--ink);
+  background: var(--bg);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+.fixnow * {
+  box-sizing: border-box;
+}
+html {
+  scroll-padding-block: 25px 108px;
+}
+.fixnow h1,
+.fixnow h2,
+.fixnow h3,
+.fixnow p,
+.fixnow fieldset,
+.fixnow ol {
+  margin: 0;
+  padding: 0;
+}
+.fixnow h1,
+.fixnow h2,
+.fixnow h3,
+.fixnow .brand {
+  font-family: var(--heading);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.22;
+}
+.fixnow h1,
+.fixnow .example {
+  font-size: clamp(1.85rem, 3vw, 2.45rem);
+}
+.fixnow h2 {
+  font-size: 1.48rem;
+}
+.fixnow h3 {
+  font-size: 1.12rem;
+  letter-spacing: -0.025em;
+}
+.fixnow b,
+.fixnow strong {
+  font-weight: 680;
+}
+.fixnow em {
+  font-style: normal;
+  color: var(--blue);
+}
+.fixnow p,
+.fixnow small,
+.fixnow .meta,
+.fixnow .caption {
+  color: var(--muted);
+}
+.fixnow p,
+.fixnow small,
+.fixnow h3,
+.fixnow .job,
+.fixnow .line {
+  overflow-wrap: anywhere;
+}
+.fixnow small,
+.fixnow .meta,
+.fixnow .caption {
+  font-size: 0.875rem;
+}
+.fixnow input,
+.fixnow button,
+.fixnow select,
+.fixnow textarea {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+}
+.fixnow button,
+.fixnow summary,
+.fixnow select {
+  cursor: pointer;
+}
+.fixnow button,
+.fixnow fieldset,
+.fixnow input,
+.fixnow textarea,
+.fixnow select,
+.fixnow dialog {
+  border: 0;
+}
+.fixnow button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  background: none;
+  padding: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  border-radius: var(--control);
+  transition:
+    transform var(--press) var(--ease),
+    background-color var(--press),
+    color var(--press),
+    box-shadow var(--press),
+    border-color var(--press);
+  -webkit-tap-highlight-color: transparent;
+}
+.fixnow button:hover,
+.fixnow summary:hover {
+  color: var(--blue);
+}
+.fixnow button:not(:disabled):active {
+  transform: scale(0.976);
+}
+.fixnow button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.fixnow :focus-visible {
+  outline: 3px solid #185fdb;
+  outline-offset: 3px;
+}
+.fixnow :where(h2, main)[tabindex='-1']:focus {
+  outline: none;
+}
+.fixnow .skip {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  z-index: 6;
+  background: white;
+  color: var(--blue);
+  padding: 14px;
+}
+.fixnow .skip:focus {
+  top: 10px;
+}
+.fixnow svg,
+.fixnow img {
+  display: block;
+  flex-shrink: 0;
+}
+.fixnow .lucide {
+  stroke-width: 1.85;
+}
+.fixnow .row,
+.fixnow .between,
+.fixnow .stack,
+.fixnow .actions,
+.fixnow .line,
+.fixnow .field,
+.fixnow .check,
+.fixnow .notice,
+.fixnow .seg,
+.fixnow .chips {
+  display: flex;
+  gap: var(--s3);
+  align-items: center;
+}
+.fixnow .line,
+.fixnow .between {
+  justify-content: space-between;
+}
+.fixnow .line {
+  border-top: 1px solid var(--line);
+  padding-top: var(--s4);
+}
+.fixnow .stack,
+.fixnow .field {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s4);
+}
+.fixnow .tight {
+  gap: var(--s2);
+}
+.fixnow .wrap,
+.fixnow .actions,
+.fixnow .chips {
+  flex-wrap: wrap;
+}
+.fixnow .grow {
+  flex: 1;
+}
+.fixnow .end {
+  margin-left: auto;
+}
+.fixnow .primary,
+.fixnow .secondary,
+.fixnow .danger,
+.fixnow .option,
+.fixnow .chips button {
+  border: 1px solid transparent;
+  padding: 0.65rem 1.1rem;
+}
+.fixnow .primary {
+  background: var(--blue);
+  box-shadow: 0 2px 4px #123ca41a;
+  color: white;
+}
+.fixnow .primary:enabled:hover {
+  background: var(--dark);
+  color: white;
+}
+.fixnow .secondary,
+.fixnow .option,
+.fixnow .chips button {
+  background: white;
+  border-color: #cfdbea;
+}
+.fixnow .secondary {
+  color: #1647b5;
+}
+.fixnow .secondary:enabled:hover,
+.fixnow .option:hover,
+.fixnow .chips button:hover,
+.fixnow .icon:hover,
+.fixnow .profile:hover {
+  background: var(--tint);
+  border-color: #a4c2f6;
+}
+.fixnow .danger,
+.fixnow .red,
+.fixnow .warn {
+  color: var(--bad);
+}
+.fixnow .danger:hover {
+  color: #951e30;
+  background: #fff1f2;
+}
+.fixnow .text {
+  color: var(--blue);
+  font-size: 0.91rem;
+  padding: 0 3px;
+}
+.fixnow .text:hover {
+  color: var(--dark);
+  text-decoration: underline;
+}
+.fixnow .icon {
+  height: 44px;
+  width: 44px;
+  flex-shrink: 0;
+}
+.fixnow .icon svg {
+  width: 22px;
+}
+.fixnow .container {
+  width: min(1184px, 90%);
+  margin-inline: auto;
+}
+.portal:has(.dock) {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.portal:has(.dock) .scroller {
+  overflow-y: auto;
+  scroll-padding: 18px;
+  flex: 1;
+}
+.portal:has(dialog[open]) .scroller {
+  overflow: hidden;
+}
+.fixnow main {
+  padding: var(--s6) 0 24px;
+}
+@media (min-width: 961px) and (max-height: 950px) {
+  .fixnow main {
+    padding-top: 24px;
+  }
+  .fixnow .hero.hero {
+    min-height: clamp(238px, 29vh, 276px);
+    padding-block: 22px;
+  }
+  .fixnow .section.section {
+    margin-top: 20px;
+  }
+  .fixnow .job.job {
+    padding: 20px;
+  }
+  .fixnow .quick.quick {
+    min-height: 134px;
+  }
+}
+@media (min-width: 961px) and (max-height: 810px) {
+  .fixnow .hero.hero {
+    min-height: 218px;
+  }
+  .fixnow .catalog .service {
+    padding: 12px 4px 15px;
+  }
+  .fixnow .catalog .service .product {
+    width: min(100%, 100px);
+  }
+  .fixnow .head.head {
+    height: 68px;
+  }
+  .fixnow .section.section {
+    margin-top: 16px;
+  }
+}
+
+.fixnow header {
+  background: var(--paper);
+  border-bottom: 1px solid #e3e8f1;
+}
+.fixnow .head,
+.fixnow .head nav,
+.fixnow .assurances,
+.fixnow .hello,
+.fixnow .assurances span,
+.fixnow .search,
+.fixnow .dock,
+.fixnow .place,
+.fixnow .service {
+  display: flex;
+  align-items: center;
+}
+.fixnow .head {
+  height: 80px;
+  gap: var(--s5);
+}
+.fixnow .brand {
+  letter-spacing: -0.06em;
+  font-size: 1.75rem;
+  gap: 9px;
+}
+.fixnow .brand img {
+  width: 40px;
+  height: 40px;
+}
+.fixnow .place {
+  gap: 7px;
+  font-size: 0.91rem;
+  font-weight: 580;
+  color: #394963;
+}
+.fixnow .place::before {
+  content: '';
+  height: 25px;
+  border-left: 1px solid var(--line);
+  margin-right: 15px;
+}
+.fixnow .place svg:first-child {
+  color: var(--blue);
+}
+.fixnow .head nav {
+  flex: 1;
+  justify-content: center;
+  gap: 36px;
+  height: 100%;
+}
+.fixnow .head nav button {
+  height: 100%;
+  position: relative;
+  color: #475771;
+  font-weight: 550;
+}
+.fixnow .head nav button.current,
+.fixnow .head nav button:hover {
+  color: var(--blue);
+}
+.fixnow .head nav button svg,
+.fixnow .meta svg,
+.fixnow .assurances svg {
+  width: 18px;
+  height: 18px;
+}
+.fixnow .head nav button.current:after {
+  content: '';
+  height: 3px;
+  background: var(--blue);
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-radius: 4px 4px 0 0;
+}
+.fixnow .account {
+  gap: 18px;
+  margin-left: auto;
+}
+.fixnow .bell {
+  position: relative;
+}
+.fixnow .bell i {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f5684b;
+  border: 2px solid white;
+}
+.fixnow .profile {
+  gap: 9px;
+}
+.fixnow .profile b {
+  display: grid;
+  place-items: center;
+  font-size: 0.875rem;
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+  background: #e3edff;
+  color: #164ab5;
+  font-weight: 700;
+}
+.fixnow .menu {
+  display: none;
+}
+/* The appliance shelf */
+.fixnow .hero {
+  min-height: clamp(254px, 22.8vw, 300px);
+  display: flex;
+  align-items: center;
+  border-radius: var(--hero);
+  padding: 34px 4.35%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(106deg, #ebf4ff 1%, #dfedff 48%, #c2ddff);
+}
+.fixnow .hero:before,
+.fixnow .hero:after {
+  content: '';
+  border-radius: 50%;
+  position: absolute;
+  z-index: -1;
+}
+.fixnow .hero:before {
+  width: 49%;
+  aspect-ratio: 1;
+  right: -1%;
+  top: -15%;
+  background: #ffffff4a;
+}
+.fixnow .hero:after {
+  width: 53%;
+  aspect-ratio: 1;
+  right: -12%;
+  top: -40%;
+  border: 1px solid #fff9;
+  z-index: -2;
+}
+.fixnow .scene {
+  position: absolute;
+  right: 1.5%;
+  height: 99%;
+  width: 46%;
+  bottom: 0;
+  z-index: -1;
+}
+.fixnow .welcome {
+  width: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.fixnow .hello {
+  gap: 9px;
+  color: #314b73;
+  font-weight: 560;
+  font-size: 1.055rem;
+}
+.fixnow .sun {
+  color: #ed8c0a;
+  fill: #ffc04b;
+  stroke-width: 2.2;
+}
+.fixnow .hero h1 {
+  font-size: clamp(2rem, 3.75vw, 3.36rem);
+  letter-spacing: -0.052em;
+  margin: 7px 0 23px;
+}
+.fixnow .search {
+  background: white;
+  border: 1px solid #d5e2f4;
+  width: 100%;
+  height: 62px;
+  padding: 7px 7px 7px 18px;
+  border-radius: 16px;
+  gap: 12px;
+  box-shadow:
+    0 6px 18px #224a8611,
+    0 2px 5px #12376906;
+  max-width: 518px;
+}
+.fixnow .search > svg {
+  width: 22px;
+  color: #51698c;
+}
+.fixnow .search:focus-within {
+  box-shadow: 0 0 0 3px #346ee8;
+}
+.fixnow .search input {
+  height: 100%;
+  flex: 1;
+  background: none;
+  padding: 0;
+  outline: 0;
+}
+.fixnow ::placeholder {
+  color: #5f7089;
+  opacity: 1;
+}
+.fixnow .search button.primary {
+  height: 100%;
+  padding-inline: 24px;
+  border-radius: 11px;
+}
+.fixnow .assurances {
+  margin-top: 21px;
+  gap: 20px;
+  font-size: 0.836rem;
+  color: #385172;
+  font-weight: 520;
+}
+.fixnow .assurances span {
+  gap: 6px;
+}
+.fixnow .assurances svg {
+  color: #235ddc;
+}
+.fixnow .section {
+  margin-top: 28px;
+}
+.fixnow .section-title {
+  margin-bottom: 13px;
+  min-height: 44px;
+}
+.fixnow .catalog {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+}
+.fixnow .service,
+.fixnow .surface,
+.fixnow .empty {
+  border: 1px solid #dee5ef;
+  border-radius: var(--card);
+  background: var(--paper);
+  box-shadow: var(--soft);
+  min-width: 0;
+}
+.fixnow .service {
+  flex-direction: column;
+  justify-content: center;
+  gap: 13px;
+  color: #172947;
+  font-size: 0.966rem;
+  font-weight: 620;
+  padding: 15px 4px 21px;
+  text-align: center;
+  line-height: 1.3;
+  letter-spacing: -0.018em;
+}
+.fixnow .service .product {
+  width: min(82%, 120px);
+  aspect-ratio: 5/4;
+  transition: transform 0.25s var(--ease);
+}
+.fixnow button.service:hover {
+  border-color: #a1bff9;
+  box-shadow: 0 8px 24px #24497a12;
+}
+.fixnow button.service:hover svg {
+  transform: translateY(-4px);
+}
+.fixnow .split,
+.fixnow .duo,
+.fixnow .options {
+  display: grid;
+  gap: var(--s5);
+  grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr);
+  align-items: start;
+}
+.fixnow .duo,
+.fixnow .options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.fixnow .pad {
+  padding: var(--s5);
+}
+.fixnow .job {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 25px;
+}
+.fixnow .job-art,
+.fixnow .tile {
+  display: grid;
+  place-items: center;
+  background: var(--tint);
+  border-radius: 14px;
+  flex-shrink: 0;
+}
+.fixnow .job-art {
+  width: 96px;
+  height: 92px;
+}
+.fixnow .job-art svg {
+  width: 90%;
+}
+.fixnow .job button {
+  margin-left: auto;
+}
+.fixnow .badge {
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #e9f1ff;
+  color: #1649af;
+  font-size: 0.8rem;
+  font-weight: 610;
+  line-height: 1.3;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+}
+.fixnow .badge.green,
+.fixnow .mint {
+  color: #036549;
+  background: #e0f8ee;
+}
+.fixnow .badge.green:before {
+  content: '';
+  display: block;
+  width: 7px;
+  height: 7px;
+  background: #08976d;
+  border-radius: 50%;
+}
+.fixnow .badge.red {
+  background: #fff0f1;
+  color: var(--bad);
+}
+.fixnow .meta {
+  gap: 8px;
+}
+.fixnow .meta svg {
+  width: 16px;
+  color: #607394;
+}
+.fixnow .quick {
+  display: flex;
+  padding: 18px 10px;
+  min-height: 144px;
+  align-items: center;
+  justify-content: space-evenly;
+}
+.fixnow .quick button {
+  flex-direction: column;
+  font-size: 0.867rem;
+  gap: 12px;
+  min-width: 26%;
+}
+.fixnow .tile {
+  background: #e7f0ff;
+  color: var(--blue);
+  width: 46px;
+  height: 46px;
+}
+.fixnow .tile.mint {
+  background: #ddf7ef;
+  color: #02725d;
+}
+.fixnow .tile.gold {
+  background: #fff0d9;
+  color: #af580e;
+}
+.fixnow .quick .end {
+  display: none;
+}
+.fixnow .caption {
+  margin: 28px 0;
+  justify-content: center;
+  gap: 7px;
+}
+.fixnow .empty {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  padding: var(--s5);
+}
+.fixnow .empty svg {
+  width: 95px;
+}
+.fixnow .dock {
+  align-self: center;
+  margin: 6px auto calc(12px + env(safe-area-inset-bottom));
+  flex-shrink: 0;
+  border-radius: 20px;
+  padding: 7px;
+  background: #132440;
+  box-shadow: 0 10px 36px #091e4838;
+  gap: 2px;
+  z-index: 4;
+  color: #fff;
+  max-width: calc(100% - 20px);
+}
+.fixnow .dock span {
+  font-size: 0.75rem;
+  color: #bfd0ec;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 630;
+  padding: 0 14px 0 12px;
+  border-right: 1px solid #ffffff3d;
+  margin-right: 5px;
+}
+.fixnow .dock button {
+  font-size: 0.87rem;
+  font-weight: 550;
+  padding: 0 14px;
+  color: #e5edff;
+  min-width: 44px;
+  white-space: nowrap;
+}
+.fixnow .dock button:hover {
+  background: #263d61;
+  color: white;
+}
+.fixnow .dock button[aria-pressed='true'] {
+  background: #235de4;
+  color: white;
+}
+.fixnow .dock button:focus-visible {
+  outline-color: #9ed5ff;
+  outline-offset: 1px;
+}
+.fixnow .dock .sizes {
+  padding: 0 10px;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.fixnow dialog {
+  width: min(570px, calc(100% - 28px));
+  border-radius: 24px;
+  box-shadow: 0 20px 100px #07163440;
+  padding: 0;
+  color: inherit;
+  max-height: 91dvh;
+  overscroll-behavior: contain;
+  background: white;
+  animation: repair-enter var(--page) var(--ease);
+}
+.fixnow dialog::backdrop {
+  background: #0d214969;
+}
+@keyframes repair-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.fixnow .dialog-inner {
+  padding: 0 26px 26px;
+}
+.fixnow .dialog-head {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 2;
+  padding: 16px 0 12px;
+  margin-bottom: 8px;
+}
+.fixnow .dialog-head button {
+  background: var(--bg);
+}
+.fixnow .dialog-inner .job {
+  flex-wrap: wrap;
+  padding: 14px;
+  gap: 12px;
+}
+.fixnow .dialog-inner .job-art {
+  width: 76px;
+  height: 74px;
+}
+.fixnow .dialog-inner .job button {
+  flex-grow: 1;
+}
+.fixnow .dialog-inner .stack > .badge {
+  align-self: flex-start;
+}
+.fixnow .stepper {
+  display: flex;
+  margin-bottom: 22px;
+  gap: 16px;
+  justify-content: space-between;
+}
+.fixnow .stepper span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.fixnow .stepper b,
+.fixnow .timeline b {
+  font-size: 0.84rem;
+  display: grid;
+  place-items: center;
+  background: #edf1f8;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+.fixnow .stepper .reached,
+.fixnow .timeline .now {
+  color: var(--blue);
+}
+.fixnow .stepper .reached b,
+.fixnow .timeline .now b {
+  background: var(--blue);
+  color: white;
+}
+.fixnow .summary {
+  background: var(--tint);
+  border-radius: 16px;
+  padding: 12px;
+  gap: 16px;
+}
+.fixnow .summary svg.product {
+  width: 112px;
+}
+.fixnow .summary h3 {
+  margin-bottom: 4px;
+}
+.fixnow fieldset {
+  min-width: 0;
+}
+.fixnow legend,
+.fixnow .field {
+  font-size: 0.91rem;
+  font-weight: 630;
+}
+.fixnow legend {
+  padding: 0;
+  margin-bottom: 10px;
+}
+.fixnow .field {
+  gap: 8px;
+}
+.fixnow .field input,
+.fixnow .field select,
+.fixnow .field textarea {
+  background: white;
+  color: var(--ink);
+  width: 100%;
+  border-radius: var(--control);
+  font-size: 1rem;
+  font-weight: 420;
+  padding: 12px 14px;
+  border: 1px solid #96a9c4;
+  min-height: 48px;
+  resize: vertical;
+}
+.fixnow .select {
+  position: relative;
+  display: block;
+}
+.fixnow .select select {
+  appearance: none;
+  padding-right: 38px;
+}
+.fixnow .select svg {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.fixnow .options {
+  gap: 10px;
+  align-items: stretch;
+}
+.fixnow .three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.fixnow .option {
+  text-align: left;
+  justify-content: space-between;
+  font-size: 0.906rem;
+  padding: 12px;
+  font-weight: 520;
+}
+.fixnow .option[aria-pressed='true'],
+.fixnow .chips button[aria-pressed='true'] {
+  background: #edf4ff;
+  border-color: #2662ed;
+  color: #1146b6;
+  box-shadow: inset 0 0 0 0.5px #2662ed;
+}
+.fixnow .notice {
+  padding: 14px;
+  color: #3f5778;
+  background: #f3f7fc;
+  font-size: 0.878rem;
+  align-items: flex-start;
+  border-radius: 13px;
+}
+.fixnow .notice svg {
+  color: var(--blue);
+  width: 20px;
+}
+.fixnow .actions {
+  margin-top: 20px;
+}
+.fixnow .actions button {
+  min-height: 48px;
+}
+.fixnow .timeline {
+  list-style: none;
+}
+.fixnow .timeline li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 7px 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.fixnow .timeline li:not(:last-child):after {
+  content: '';
+  position: absolute;
+  top: 32px;
+  height: 16px;
+  left: 12px;
+  width: 2px;
+  background: var(--line);
+}
+.fixnow .timeline .past b {
+  background: #d7f7ee;
+  color: var(--green);
+}
+.fixnow .timeline .now {
+  font-weight: 650;
+}
+.fixnow .timeline .now b:after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: white;
+}
+.fixnow .ok {
+  color: var(--green);
+}
+.fixnow .stars button {
+  width: 46px;
+  color: #ac6200;
+}
+.fixnow details {
+  border-top: 1px solid var(--line);
+}
+.fixnow summary {
+  font-weight: 600;
+  padding: 17px 0;
+}
+.fixnow .large {
+  width: min(97%, 1550px);
+  max-width: 97%;
+  max-height: 96dvh;
+}
+.fixnow .frame {
+  background: #d7e1ef;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  border-radius: 14px;
+  max-height: 62dvh;
+  height: 800px;
+}
+.fixnow .frame {
+  overflow-x: hidden;
+}
+.fixnow .frame iframe {
+  transform-origin: top left;
+  border: 0;
+  flex-shrink: 0;
+  background: white;
+}
+
+/* Role-specific views */
+.fixnow .kicker {
+  color: var(--blue);
+  font-size: 0.9rem;
+  font-weight: 620;
+  letter-spacing: 0.01em;
+}
+.fixnow .page-heading {
+  margin: 6px 0 28px;
+}
+.fixnow .page-heading h1 {
+  margin: 4px 0 8px;
+}
+.fixnow .toggle {
+  background: #ebeff5;
+  color: var(--muted);
+  padding: 8px 14px;
+}
+.fixnow .toggle i {
+  background: #8392aa;
+  width: 42px;
+  height: 24px;
+  border-radius: 18px;
+  padding: 3px;
+  display: block;
+}
+.fixnow .toggle i:before {
+  display: block;
+  content: '';
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+  transition: transform 0.2s;
+}
+.fixnow .toggle[aria-checked='true'] {
+  background: #d6f7ec;
+  color: #02684c;
+}
+.fixnow .toggle[aria-checked='true'] i {
+  background: var(--green);
+}
+.fixnow .toggle[aria-checked='true'] i:before {
+  transform: translateX(18px);
+}
+.fixnow .metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 18px 0;
+}
+.fixnow .metrics button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 16px;
+  text-align: left;
+  padding: 8px 30px;
+  border-radius: 0;
+}
+.fixnow .metrics button + button {
+  border-left: 1px solid var(--line);
+}
+.fixnow .metrics svg {
+  grid-row: span 2;
+  background: var(--tint);
+  border-radius: 14px;
+  padding: 12px;
+  width: 48px;
+  height: 48px;
+  color: var(--blue);
+}
+.fixnow .metrics b {
+  font: 800 1.5rem var(--heading);
+}
+.fixnow .metrics span {
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+.fixnow .tech {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+}
+.fixnow .job-item + .job-item {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.fixnow .check {
+  min-height: 44px;
+  cursor: pointer;
+}
+.fixnow .check input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--blue);
+  margin: 0;
+}
+.fixnow .seg {
+  background: #e7edf6;
+  padding: 4px;
+  border-radius: 13px;
+  gap: 4px;
+  align-self: flex-start;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.fixnow .seg button {
+  color: #485b73;
+  padding: 0 14px;
+  font-size: 0.876rem;
+  border-radius: 10px;
+}
+.fixnow .seg button[aria-pressed='true'] {
+  background: white;
+  color: #154aba;
+  box-shadow: var(--soft);
+}
+.fixnow .admin {
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  align-items: stretch;
+}
+.fixnow .chart {
+  height: 180px;
+  background: repeating-linear-gradient(#e8edf6 0 1px, transparent 1px 25%);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: end;
+  justify-content: space-around;
+}
+.fixnow .chart div {
+  background: #3976ff;
+  border-radius: 8px 8px 0 0;
+  width: 5.5%;
+  transition: height 0.3s;
+}
+.fixnow .chart div:hover {
+  background: var(--dark);
+}
+.fixnow .quick.ops {
+  align-items: stretch;
+  flex-direction: column;
+  padding: 0;
+  gap: 8px;
+}
+.fixnow .quick.ops button {
+  flex-direction: row;
+  justify-content: flex-start;
+  font-size: 0.96rem;
+  min-height: 50px;
+}
+.fixnow .quick.ops .end {
+  display: block;
+}
+.fixnow .filters {
+  align-items: flex-end;
+}
+.fixnow .filters .search {
+  height: 50px;
+  box-shadow: none;
+  border-radius: var(--control);
+  min-width: min(235px, 100%);
+  border-color: #96a9c4;
+}
+.fixnow table {
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.94rem;
+}
+.fixnow th,
+.fixnow td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.fixnow th {
+  font-weight: 610;
+}
+.fixnow thead {
+  background: #f6f8ff;
+}
+.fixnow .lab {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  align-items: stretch;
+}
+.fixnow .stage {
+  background: #e8f2ff;
+  border-radius: var(--hero);
+  padding: var(--s5);
+  text-align: center;
+}
+.fixnow .specimen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex: 1;
+}
+.fixnow .render {
+  position: relative;
+  width: min(280px, 80%);
+}
+.fixnow .render .product {
+  width: 100%;
+}
+.fixnow .symbol {
+  position: absolute;
+  bottom: 6%;
+  right: 3%;
+  background: var(--blue);
+  display: grid;
+  place-items: center;
+  color: white;
+  width: 66px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 4px solid white;
+  box-shadow: var(--float);
+}
+.fixnow .symbol svg {
+  width: 49%;
+  height: 49%;
+}
+.fixnow .symbol.error,
+.fixnow .symbol.fold {
+  background: var(--bad);
+}
+.fixnow .symbol.stamp {
+  background: var(--green);
+}
+.fixnow .swatches {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(6, 1fr);
+}
+.fixnow .swatches > div {
+  padding: 10px;
+}
+.fixnow .swatches b,
+.fixnow .swatches small {
+  display: block;
+  margin: 4px 6px;
+}
+.fixnow .swatches > div > div {
+  height: 88px;
+  border-radius: 12px;
+  border: 1px solid #16365e12;
+  margin-bottom: 12px;
+}
+.fixnow .shimmer {
+  height: 50px;
+  border-radius: 12px;
+  background: linear-gradient(100deg, #c5dafa 25%, #f7fbff 50%, #c5dafa 75%);
+  background-size: 300% 100%;
+  width: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fixnow .drip {
+    animation: repair-fall 1.55s infinite ease-in;
+  }
+  .fixnow .breeze {
+    animation: repair-flow 1.9s ease-in-out infinite;
+  }
+  .fixnow .pulse {
+    animation: repair-pulse 1.4s infinite alternate;
+  }
+  .fixnow .heat {
+    animation: repair-heat 1.45s infinite;
+  }
+  .fixnow .stutter {
+    transform-origin: 91px 89px;
+    animation: repair-stuck 1.9s infinite;
+  }
+  .fixnow .turn {
+    transform-origin: 100px 81px;
+    animation: repair-turn 8s linear infinite;
+  }
+  .fixnow .glitch {
+    animation: repair-shift 2.6s infinite steps(3);
+  }
+  .fixnow .rattle {
+    animation: repair-shake 2.3s infinite;
+  }
+  .fixnow .scan svg {
+    animation: repair-track 2.6s infinite;
+  }
+  .fixnow .work svg {
+    animation: repair-work 2s infinite;
+  }
+  .fixnow .symbol.stamp {
+    animation: repair-pop 0.45s var(--ease);
+  }
+  .fixnow .drop svg {
+    animation: repair-land 0.55s ease-out;
+  }
+  .fixnow .slide svg {
+    animation: repair-slide 1.8s infinite;
+  }
+  .fixnow .fold svg {
+    animation: repair-fold 0.3s;
+  }
+  .fixnow .symbol.error {
+    animation: repair-shake 1s;
+  }
+  .fixnow .empty-icon svg {
+    animation: repair-land 0.8s;
+  }
+  .fixnow .sending svg {
+    animation: repair-heat 1.65s infinite;
+  }
+  .fixnow .ring svg {
+    transform-origin: 50% 0;
+    animation: repair-stuck 1.7s 2;
+  }
+  .fixnow .shimmer {
+    animation: repair-shine 1.8s infinite;
+  }
+}
+.fixnow .paused * {
+  animation-play-state: paused !important;
+}
+@keyframes repair-fall {
+  0% {
+    transform: translateY(-1px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  80%,
+  100% {
+    transform: translateY(25px);
+    opacity: 0;
+  }
+}
+@keyframes repair-flow {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(-4px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(4px);
+  }
+}
+@keyframes repair-pulse {
+  to {
+    opacity: 0.45;
+  }
+}
+@keyframes repair-heat {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-7px);
+    opacity: 0;
+  }
+}
+@keyframes repair-stuck {
+  0%,
+  40%,
+  100% {
+    transform: rotate(0);
+  }
+  14% {
+    transform: rotate(16deg);
+  }
+  27% {
+    transform: rotate(-6deg);
+  }
+}
+@keyframes repair-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes repair-shift {
+  0%,
+  58%,
+  100% {
+    transform: translateY(-6px);
+    opacity: 0.65;
+  }
+  32%,
+  80% {
+    transform: translateY(7px);
+    opacity: 0.25;
+  }
+}
+@keyframes repair-shake {
+  0%,
+  30%,
+  100% {
+    transform: translateX(0);
+  }
+  8%,
+  22% {
+    transform: translateX(-3px);
+  }
+  15% {
+    transform: translateX(3px);
+  }
+}
+@keyframes repair-track {
+  0%,
+  100% {
+    transform: translate(-5px, 0);
+  }
+  25% {
+    transform: translate(0, -6px);
+  }
+  50% {
+    transform: translate(5px, 0);
+  }
+  75% {
+    transform: translate(0, 5px);
+  }
+}
+@keyframes repair-work {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  30% {
+    transform: rotate(32deg);
+  }
+  70% {
+    transform: rotate(-12deg);
+  }
+}
+@keyframes repair-pop {
+  from {
+    transform: scale(0.6);
+  }
+  75% {
+    transform: scale(1.09);
+  }
+}
+@keyframes repair-land {
+  from {
+    transform: translateY(-12px);
+  }
+  70% {
+    transform: translateY(3px);
+  }
+}
+@keyframes repair-slide {
+  0%,
+  100% {
+    transform: translateX(-6px);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+}
+@keyframes repair-fold {
+  from {
+    transform: scaleY(0.3);
+  }
+}
+@keyframes repair-shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+@media (max-width: 1160px) {
+  .fixnow .container {
+    width: 93%;
+  }
+  .fixnow .head nav {
+    gap: 24px;
+  }
+  .fixnow .assurances {
+    gap: 13px;
+  }
+  .fixnow .assurances span:last-child {
+    display: none;
+  }
+  .fixnow .job {
+    gap: 12px;
+    padding: 20px;
+  }
+  .fixnow .catalog {
+    gap: 12px;
+  }
+  .fixnow .service {
+    font-size: 0.89rem;
+  }
+  .fixnow .service .product {
+    max-width: 104px;
+  }
+  .fixnow .split {
+    gap: 18px;
+  }
+  .fixnow .job-art {
+    width: 78px;
+    height: 78px;
+  }
+  .fixnow .quick {
+    min-height: 120px;
+  }
+  .fixnow .quick button {
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 960px) {
+  .fixnow .head {
+    gap: 14px;
+    height: 72px;
+  }
+  .fixnow .place:before {
+    margin-right: 5px;
+  }
+  .fixnow .head nav {
+    gap: 20px;
+  }
+  .fixnow .head nav button {
+    font-size: 0.895rem;
+  }
+  .fixnow .head nav svg {
+    display: none;
+  }
+  .fixnow .hero {
+    padding: 27px 3.75%;
+    min-height: 235px;
+  }
+  .fixnow .hero h1 {
+    font-size: clamp(1.9rem, 4vw, 2.6rem);
+    margin-bottom: 16px;
+  }
+  .fixnow .welcome {
+    width: 54%;
+  }
+  .fixnow .scene {
+    right: 0;
+    width: 44%;
+  }
+  .fixnow .search {
+    height: 58px;
+    gap: 6px;
+    padding: 6px 6px 6px 12px;
+  }
+  .fixnow .search button.primary {
+    padding: 0 14px;
+  }
+  .fixnow .assurances {
+    font-size: 0.8rem;
+    margin-top: 15px;
+  }
+  .fixnow .catalog {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fixnow .service {
+    font-size: 1rem;
+    padding: 12px 6px 17px;
+    gap: 10px;
+  }
+  .fixnow .split {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .fixnow .tech,
+  .fixnow .lab {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fixnow .metrics button {
+    padding: 8px 15px;
+    gap: 6px 10px;
+  }
+  .fixnow .pad,
+  .fixnow .stage {
+    padding: 18px;
+  }
+  .fixnow .stack {
+    gap: 14px;
+  }
+  .fixnow .tight {
+    gap: 7px;
+  }
+  .fixnow .dock button {
+    padding: 0 11px;
+  }
+  .fixnow .swatches {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .fixnow .quick button {
+    font-size: 0.94rem;
+  }
+  .fixnow .summary svg.product {
+    width: 83px;
+  }
+}
+@media (max-width: 760px) {
+  .fixnow .head nav,
+  .fixnow .dock > span,
+  .fixnow .profile > svg {
+    display: none;
+  }
+  .fixnow .menu {
+    display: flex;
+  }
+  .fixnow .account {
+    gap: 3px;
+  }
+  .fixnow .profile {
+    min-width: 44px;
+  }
+  .fixnow .hero {
+    padding: 24px;
+  }
+  .fixnow .hero h1 {
+    font-size: clamp(1.56rem, 4.7vw, 2.05rem);
+    margin: 4px 0 0;
+  }
+  .fixnow .hero {
+    min-height: 230px;
+    align-items: flex-start;
+  }
+  .fixnow .scene {
+    height: 60%;
+    width: 41%;
+    right: 2%;
+    bottom: 39%;
+  }
+  .fixnow .welcome {
+    width: 100%;
+  }
+  .fixnow .search[role='search'] {
+    margin-top: 38px;
+  }
+  .fixnow .assurances {
+    margin-top: 16px;
+  }
+  .fixnow .dock button {
+    flex-direction: column;
+    gap: 4px;
+    padding: 5px 10px;
+    font-size: 0.77rem;
+  }
+  .fixnow .dock {
+    border-radius: 18px;
+    gap: 1px;
+    padding: 5px;
+    margin-bottom: calc(7px + env(safe-area-inset-bottom));
+  }
+  .fixnow .lab,
+  .fixnow .duo,
+  .fixnow .tech {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fixnow .metrics button {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px;
+  }
+  .fixnow .metrics svg {
+    width: 36px;
+    height: 36px;
+    padding: 8px;
+    border-radius: 10px;
+  }
+  .fixnow .metrics b {
+    font-size: 1.15rem;
+  }
+  .fixnow .metrics span {
+    font-size: 0.78rem;
+  }
+  .fixnow .page-heading {
+    margin-top: 0;
+    margin-bottom: 18px;
+  }
+  .fixnow .filters .field {
+    width: 100%;
+  }
+  .fixnow table,
+  .fixnow tbody,
+  .fixnow th,
+  .fixnow td {
+    display: block;
+  }
+  .fixnow tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 7px 4px;
+    align-items: center;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .fixnow thead {
+    position: absolute;
+    clip-path: inset(100%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .fixnow tbody th,
+  .fixnow td {
+    padding: 0;
+    border: 0;
+  }
+  .fixnow td:last-child {
+    grid-column: 2;
+    grid-row: 1/3;
+    text-align: right;
+  }
+  .fixnow td:nth-child(2) {
+    grid-column: 1;
+  }
+  .fixnow td:nth-child(3) {
+    font-size: 0.875rem;
+  }
+  .fixnow td:nth-child(4) {
+    text-align: right;
+  }
+  .fixnow .caption {
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 580px) {
+  .fixnow .container {
+    width: calc(100% - 32px);
+  }
+  .fixnow main {
+    padding-top: 17px;
+    padding-bottom: 24px;
+  }
+  .fixnow .head {
+    height: 66px;
+    gap: 12px;
+  }
+  .fixnow .brand {
+    font-size: 1.4rem;
+    gap: 5px;
+  }
+  .fixnow .brand img {
+    width: 32px;
+    height: 32px;
+  }
+  .fixnow .place {
+    gap: 4px;
+    font-size: 0.82rem;
+  }
+  .fixnow .place:before,
+  .fixnow .profile {
+    display: none;
+  }
+  .fixnow .place svg:first-child {
+    width: 16px;
+  }
+  .fixnow .menu {
+    width: 36px;
+  }
+  .fixnow .account {
+    gap: 0;
+  }
+  .fixnow .bell {
+    width: 40px;
+  }
+  .fixnow .hero {
+    border-radius: 21px;
+    min-height: 0;
+    padding: 21px 17px 17px;
+  }
+  .fixnow .hello {
+    gap: 5px;
+    font-size: 0.9rem;
+  }
+  .fixnow .sun {
+    width: 18px;
+  }
+  .fixnow .hero h1 {
+    max-width: 60%;
+    font-size: clamp(1.7rem, 7vw, 2.2rem);
+    line-height: 1.14;
+    margin: 8px 0 0;
+  }
+  .fixnow .hero h1 em {
+    display: block;
+  }
+  .fixnow .scene {
+    width: 46%;
+    right: 0;
+    bottom: auto;
+    top: 0;
+    height: 58%;
+  }
+  .fixnow .hero:before {
+    width: 72%;
+    right: -19%;
+    top: -6%;
+  }
+  .fixnow .search[role='search'] {
+    margin-top: 21px;
+  }
+  .fixnow .search {
+    height: 54px;
+    padding: 4px 4px 4px 12px;
+    border-radius: 14px;
+    gap: 6px;
+  }
+  .fixnow .search > svg {
+    width: 18px;
+  }
+  .fixnow .search button.primary {
+    font-size: 0.86rem;
+    padding: 0 10px;
+  }
+  .fixnow .search input::placeholder {
+    font-size: 0.772rem;
+  }
+  .fixnow .assurances {
+    font-size: 0.76rem;
+    margin-top: 14px;
+    gap: 14px;
+  }
+  .fixnow .assurances span {
+    gap: 5px;
+  }
+  .fixnow .assurances svg {
+    width: 16px;
+  }
+  .fixnow .section {
+    margin-top: 18px;
+  }
+  .fixnow .section-title {
+    margin-bottom: 8px;
+  }
+  .fixnow h2 {
+    font-size: 1.235rem;
+  }
+  .fixnow h3 {
+    font-size: 1.04rem;
+  }
+  .fixnow .text {
+    font-size: 0.86rem;
+  }
+  .fixnow .catalog {
+    gap: 9px;
+  }
+  .fixnow .service {
+    font-size: 0.865rem;
+    border-radius: 15px;
+    justify-content: flex-start;
+    padding: 10px 5px 12px;
+    gap: 8px;
+  }
+  .fixnow .service .product {
+    width: 90%;
+    max-width: 92px;
+  }
+  .fixnow .split {
+    gap: 16px;
+  }
+  .fixnow .job {
+    display: grid;
+    grid-template-columns: 68px minmax(0, 1fr);
+    padding: 16px;
+    gap: 14px;
+  }
+  .fixnow .job-art {
+    width: 68px;
+    height: 72px;
+  }
+  .fixnow .job button {
+    grid-column: 1/-1;
+    width: 100%;
+  }
+  .fixnow .job .row {
+    gap: 7px;
+  }
+  .fixnow .meta {
+    font-size: 0.826rem;
+  }
+  .fixnow .badge {
+    font-size: 0.77rem;
+  }
+  .fixnow .quick {
+    padding: 13px 6px;
+    min-height: 108px;
+  }
+  .fixnow .quick button {
+    font-size: 0.84rem;
+    gap: 8px;
+  }
+  .fixnow .pad,
+  .fixnow .stage {
+    padding: 16px;
+  }
+  .fixnow .dock {
+    width: min(450px, calc(100% - 16px));
+    justify-content: space-evenly;
+    gap: 0;
+  }
+  .fixnow .dock button {
+    font-size: 0.75rem;
+    padding: 5px 4px;
+    flex: 1 1 auto;
+    line-height: 1.35;
+  }
+  .fixnow .dock .sizes {
+    padding: 6px;
+    flex: 0 0 40px;
+    min-width: 38px;
+  }
+  .fixnow .dialog-inner {
+    padding: 0 16px 20px;
+  }
+  .fixnow .dialog-head {
+    padding: 10px 0;
+  }
+  .fixnow .dialog-inner .job {
+    grid-template-columns: 54px 1fr;
+  }
+  .fixnow .dialog-inner .job-art {
+    width: 54px;
+    height: 62px;
+  }
+  .fixnow dialog {
+    margin: auto auto 0;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 22px 22px 0 0;
+    max-height: 94dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .fixnow .large {
+    max-width: 100%;
+    width: 100%;
+  }
+  .fixnow .frame {
+    max-height: 57dvh;
+  }
+  .fixnow .summary {
+    padding: 12px 8px;
+    gap: 10px;
+  }
+  .fixnow .stepper {
+    gap: 5px;
+  }
+  .fixnow .stepper span {
+    font-size: 0.82rem;
+    gap: 5px;
+  }
+  .fixnow .stepper b {
+    width: 23px;
+    height: 23px;
+  }
+  .fixnow .option {
+    padding: 10px;
+    font-size: 0.875rem;
+    gap: 4px;
+  }
+  .fixnow .options.three button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+  .fixnow .actions {
+    gap: 8px;
+  }
+  .fixnow .actions button {
+    padding-inline: 12px;
+    font-size: 0.89rem;
+  }
+  .fixnow .swatches {
+    gap: 8px;
+  }
+  .fixnow .swatches > div {
+    padding: 7px;
+  }
+  .fixnow .swatches small,
+  .fixnow .swatches b {
+    margin: 3px;
+    font-size: 0.8rem;
+  }
+  .fixnow .stage > .row {
+    flex-wrap: wrap;
+  }
+  .fixnow .stage button {
+    padding: 8px;
+  }
+  .fixnow .page-heading h1 {
+    font-size: 1.7rem;
+  }
+  .fixnow .seg {
+    gap: 0;
+  }
+  .fixnow .seg button {
+    padding: 0 10px;
+  }
+  .fixnow .frame {
+    justify-content: center;
+  }
+  .fixnow .chips {
+    gap: 7px;
+  }
+  .fixnow .chips button {
+    font-size: 0.86rem;
+    padding: 8px 10px;
+  }
+  .fixnow .notice {
+    font-size: 0.84rem;
+  }
+}
+@media (max-width: 380px) {
+  .fixnow .catalog {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fixnow .dock button {
+    font-size: 0.69rem;
+    padding-inline: 2px;
+    min-width: 38px;
+  }
+  .fixnow .assurances {
+    font-size: 0.7rem;
+    gap: 7px;
+  }
+  .fixnow .brand img {
+    width: 28px;
+  }
+  .fixnow .brand {
+    font-size: 1.25rem;
+  }
+  .fixnow .head {
+    gap: 6px;
+  }
+  .fixnow .hero h1 {
+    max-width: 65%;
+    font-size: 1.56rem;
+  }
+  .fixnow .hero {
+    padding-inline: 12px;
+  }
+  .fixnow .place svg:first-child {
+    display: none;
+  }
+  .fixnow .stepper b {
+    display: none;
+  }
+  .fixnow .metrics span {
+    font-size: 0.74rem;
+  }
+  .fixnow .options {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fixnow * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+.fixnow :not(.specimen) > .product * {
+  animation-iteration-count: 2;
+}
+.fixnow .specimen .product * {
+  animation-iteration-count: infinite;
+}
+.fixnow .scroller {
+  overscroll-behavior: contain;
+}
+.fixnow .summary .render {
+  width: 112px;
+  flex: none;
+}
+.fixnow .summary .render .symbol {
+  width: 33px;
+  border-width: 2px;
+  bottom: 0;
+  right: 0;
+}
+.fixnow .summary .render .product {
+  width: 100%;
+}
+.fixnow .summary .symbol svg {
+  animation-iteration-count: 2;
+}
+@media (max-width: 960px) {
+  .fixnow .summary .render {
+    width: 83px;
+  }
+}
+@media (max-width: 760px) {
+  .fixnow .scroller .page-heading {
+    margin-top: 4px;
+  }
+}
+@media (max-width: 580px) {
+  .fixnow .assurances {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 359px) {
+  .fixnow .dock button {
+    font-size: 0.65rem;
+    padding-inline: 1px;
+  }
+  .fixnow .dock .sizes {
+    flex-basis: 30px;
+  }
+  .fixnow .place {
+    font-size: 0.71rem;
+  }
+  .fixnow .menu,
+  .fixnow .bell {
+    width: 34px;
+  }
+  .fixnow .head {
+    gap: 4px;
+  }
+}
+.fixnow .dialog-inner {
+  max-width: 100%;
+}
+@media (max-width: 960px) {
+  .fixnow .stage > .row {
+    flex-wrap: wrap;
+  }
+  .fixnow .service {
+    font-size: 0.94rem;
+  }
+}
+@media (max-width: 580px) {
+  .fixnow .service {
+    font-size: 0.875rem;
+  }
+  .fixnow .place,
+  .fixnow .menu,
+  .fixnow .bell,
+  .fixnow .dock .sizes {
+    min-height: 44px;
+  }
+  .fixnow .menu,
+  .fixnow .bell {
+    width: 44px;
+  }
+  .fixnow .assurances {
+    font-size: 0.805rem;
+    gap: 12px;
+  }
+}
+@media (max-width: 380px) {
+  .fixnow .assurances {
+    font-size: 0.75rem;
+    gap: 8px;
+  }
+  .fixnow .head {
+    gap: 4px;
+  }
+  .fixnow .place {
+    font-size: 0.76rem;
+  }
+  .fixnow .menu,
+  .fixnow .bell {
+    width: 38px;
+  }
+}
+
+/* Integrate the repair views with the application routes and Tailwind preflight. */
+.fixnow .container {
+  max-width: none;
+}
+.fixnow dialog {
+  margin: auto;
+}
+.portal .demo-bar {
+  display: flex;
+  flex-shrink: 0;
+}
+.fixnow .account-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.fixnow .account-links button {
+  justify-content: flex-start;
+  padding: 8px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  border-radius: 12px;
+}
+.fixnow .place {
+  max-width: 190px;
+  overflow-wrap: anywhere;
+}
+.fixnow .alert-list {
+  width: min(320px, 100vw - 36px);
+}
+.fixnow .alert-list button {
+  color: var(--blue);
+  font-size: 0.875rem;
+}
+.fixnow.auth-art {
+  isolation: isolate;
+  position: relative;
+  height: clamp(180px, 33vh, 330px);
+  background: transparent;
+}
+.fixnow.auth-art .scene {
+  width: 100%;
+  right: 0;
+}
+.portal-page > main {
+  margin: 0 auto;
+  width: min(1184px, 94%);
+  max-width: none;
+  padding-block: 28px;
+}
+@media (max-width: 960px) {
+  .fixnow .guest nav {
+    display: none;
+  }
+  .fixnow .guest .menu {
+    display: inline-flex;
+  }
+  .fixnow .place {
+    max-width: 140px;
+  }
+}
+@media (max-width: 760px) {
+  .fixnow .alert-list {
+    position: fixed;
+    top: 70px;
+    right: 16px;
+  }
+  .fixnow .place {
+    max-width: 32vw;
+  }
+  .fixnow .guest .place {
+    display: none;
+  }
+  .portal-page > main {
+    padding: 20px 4px;
+  }
+}
+@media (max-width: 380px) {
+  .fixnow .place svg {
+    display: none;
+  }
+  .fixnow .account-links {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fixnow .job > button {
+  flex-shrink: 0;
+}
+.fixnow .options .option {
+  overflow-wrap: anywhere;
+}
+.fixnow .hello {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 580px) {
+  .fixnow .hello {
+    max-width: 56%;
+  }
+}
+
+.fixnow .alert-list .notification-row {
+  width: 100%;
+  padding: 14px;
+  border-radius: 0;
+  text-align: left;
+  font-weight: 400;
+}
+.fixnow .notification-row:hover {
+  background: var(--tint);
+}
+.fixnow .notification-row[aria-pressed='true'] {
+  background: var(--bg);
+}
+.fixnow .alert-list :focus-visible {
+  outline-offset: -3px;
+}

@@ -1,12 +1,13 @@
+import { useCurrentTechnician } from './useCurrentTechnician';
 import { CheckCircle2, Calendar, Star } from 'lucide-react';
 import { useDataStore } from '@/stores/dataStore';
 
 export default function CompletedJobsPage() {
-  const { technicians, bookings } = useDataStore();
-  const currentTech = technicians[0];
+  const { bookings } = useDataStore();
+  const currentTech = useCurrentTechnician();
 
   const completed = bookings.filter(
-    (b) => b.technician_id === currentTech.id && b.status === 'completed'
+    (b) => b.technician_id === currentTech?.id && b.status === 'completed'
   );
 
   return (

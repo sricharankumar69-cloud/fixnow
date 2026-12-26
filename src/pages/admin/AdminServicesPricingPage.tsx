@@ -24,7 +24,7 @@ export default function AdminServicesPricingPage() {
           </h2>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto focus-visible:outline-offset-[-3px]" tabIndex={0} role="region" aria-label="Service prices">
           <table className="w-full text-left text-xs">
             <thead className="bg-ivory border-b border-border text-slate">
               <tr>
@@ -44,7 +44,7 @@ export default function AdminServicesPricingPage() {
                   </td>
                   <td className="p-4 text-slate max-w-xs truncate">{srv.description}</td>
                   <td className="p-4">
-                    <span className="px-2 py-0.5 rounded-full font-bold text-[10px] bg-mint/15 text-success">
+                    <span className="px-2 py-0.5 rounded-full font-bold text-[10px] bg-mint/10 text-emerald-900">
                       Active
                     </span>
                   </td>

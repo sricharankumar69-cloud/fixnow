@@ -32,12 +32,13 @@ export default function AdminCommissionPage() {
       <div className="bg-white rounded-3xl p-6 lg:p-8 border border-border space-y-6">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-charcoal mb-1">
+            <label htmlFor="commission-rate" className="block text-xs font-semibold text-charcoal mb-1">
               Platform Take Rate (%)
             </label>
             <div className="relative">
               <Percent className="w-4 h-4 text-slate absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
+                id="commission-rate"
                 type="number"
                 min={0}
                 max={50}

@@ -35,7 +35,7 @@ export default function AdminReportsPage() {
           <div className="text-2xl font-extrabold text-charcoal font-mono mt-1">
             ₹{totalGMV.toLocaleString()}
           </div>
-          <span className="text-[11px] text-mint mt-1 block">100% verified payments</span>
+          <span className="text-xs text-success mt-1 block">100% verified payments</span>
         </div>
 
         <div className="p-6 rounded-3xl bg-white border border-border">

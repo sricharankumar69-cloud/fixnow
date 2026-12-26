@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { Wrench, Mail, ArrowLeft, CheckCircle2, Send } from 'lucide-react';
+import { Mail, ArrowLeft, CheckCircle2, Send } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { supabase, isDemo, isSupabaseConfigured } from '@/lib/supabase';
@@ -49,9 +49,7 @@ export default function ForgotPasswordPage() {
         className="w-full max-w-md bg-white rounded-3xl border border-border p-8 shadow-xs"
       >
         <Link to="/" className="inline-flex items-center gap-2 mb-6">
-          <div className="w-8 h-8 bg-electric rounded-lg flex items-center justify-center">
-            <Wrench className="w-4 h-4 text-white" />
-          </div>
+          <img src="/favicon.svg" alt="" width="34" height="34" />
           <span className="text-lg font-extrabold font-heading text-midnight tracking-tight">
             Fix<span className="text-electric">Now</span>
           </span>
