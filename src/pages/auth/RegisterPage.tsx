@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { useAuthStore } from '@/stores/authStore';
 import type { UserRole } from '@/types/database';
+import { ConfirmEmail } from './ConfirmEmail';
 
 const copyrightYear = new Date().getFullYear();
 
@@ -29,6 +30,7 @@ export default function RegisterPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [pending, setPending] = useState<{ email: string; role: 'customer' | 'technician' }>();
   const { signUp } = useAuthStore();
   const navigate = useNavigate();
 
@@ -55,9 +57,9 @@ export default function RegisterPage() {
 
     setIsLoading(true);
     const role: UserRole = isTechnician ? 'technician' : 'customer';
-    const { error } = await signUp(form.email, form.password, form.fullName, role, form.phone, isTechnician ? {
+    const { error, needsConfirmation } = await signUp(form.email, form.password, form.fullName, role, form.phone, isTechnician ? {
       bio: form.bio.trim(), experience_years: Number(form.experienceYears), service_radius_km: Number(form.serviceRadiusKm),
-    } : undefined).catch(() => ({ error: 'Unable to connect. Please try again.' }));
+    } : undefined).catch(() => ({ error: 'Unable to connect. Please try again.', needsConfirmation: false }));
     if (import.meta.env.DEV && isDemo && !error && isTechnician) {
       const { useDataStore } = await import('@/stores/dataStore');
       useDataStore.getState().registerTechnicianApplication({
@@ -74,9 +76,23 @@ export default function RegisterPage() {
     if (error) {
       setErrors({ form: error });
     } else {
+      setForm(current => ({ ...current, password: '', confirmPassword: '' }));
+      if (needsConfirmation) setPending({ email: form.email.trim(), role });
       setSuccess(true);
     }
   };
+
+  if (pending) {
+    return (
+      <main className="min-h-screen bg-ivory flex items-center justify-center p-4">
+        <div className="w-full max-w-md space-y-5 rounded-2xl border border-border bg-white p-6 shadow-sm">
+          <h1 className="text-xl font-bold font-heading text-midnight">Check your inbox</h1>
+          <ConfirmEmail email={pending.email} role={pending.role} />
+          <Link className="block text-center font-medium text-electric hover:underline" to="/auth/login">Back to sign in</Link>
+        </div>
+      </main>
+    );
+  }
 
   if (success) {
     return (

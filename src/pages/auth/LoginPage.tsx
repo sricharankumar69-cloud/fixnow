@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/Input';
 import { useAuthStore } from '@/stores/authStore';
 import { isDemo } from '@/lib/supabase';
 import type { UserRole } from '@/types/database';
+import { ConfirmEmail } from './ConfirmEmail';
 
 const copyrightYear = new Date().getFullYear();
 
@@ -16,6 +17,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [pendingEmail, setPendingEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const { signIn, loginAsDemo } = useAuthStore();
   const navigate = useNavigate();
@@ -45,9 +47,10 @@ export default function LoginPage() {
 
     setIsLoading(true);
     setError('');
-    const { error: signInError, role } = await signIn(email, password)
-      .catch(() => ({ error: 'Unable to connect. Please try again.', role: undefined }));
+    const { error: signInError, role, needsConfirmation } = await signIn(email, password)
+      .catch(() => ({ error: 'Unable to connect. Please try again.', role: undefined, needsConfirmation: false }));
     setIsLoading(false);
+    setPendingEmail(needsConfirmation ? email.trim() : '');
 
     if (signInError) {
       setError(signInError);
@@ -148,8 +151,10 @@ export default function LoginPage() {
           )}
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            {pendingEmail && pendingEmail === email.trim() && <ConfirmEmail email={pendingEmail} />}
             {error && (
               <motion.div
+                role="alert"
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="p-3 rounded-xl bg-error/10 border border-error/20 text-sm text-error"
@@ -164,7 +169,7 @@ export default function LoginPage() {
               icon={<Mail className="w-4 h-4" />}
               placeholder="you@example.com"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => { setEmail(e.target.value); setPendingEmail(''); setError(''); }}
             />
 
             <Input

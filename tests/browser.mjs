@@ -78,6 +78,8 @@ async function checkRole(role, width) {
   let failBoard = true
   let failLogout = role === 'customer'
   let passwordChanges = 0
+  let awaitingConfirmation = role === 'customer'
+  let resendCount = 0
   await context.route('**/*', async route => {
     const req = route.request()
     const url = new URL(req.url())
@@ -99,9 +101,18 @@ async function checkRole(role, width) {
     }
     const reply = (json, status = 200) => route.fulfill({ json, status, headers: { 'Access-Control-Allow-Origin': origin } })
     if (req.method() === 'OPTIONS') return reply({})
+    if (end === 'resend') {
+      const body = req.postDataJSON()
+      assert.equal(body.type, 'signup')
+      assert.equal(body.email, user.email)
+      assert.ok(!body.password)
+      resendCount++
+      return reply({})
+    }
     if (end === 'token') {
       const body = req.postDataJSON()
       if (body.password !== password || body.email !== user.email) return reply({ message: 'Wrong credentials' }, 400)
+      if (awaitingConfirmation) return reply({ error_code: 'email_not_confirmed', message: 'Unconfirmed' }, 400)
       return reply({ user, access_token: token, token_type: 'bearer', refresh_token: crypto.randomUUID(), expires_in: 3600 })
     }
     if (req.headers().authorization !== 'Bearer ' + token) return reply({}, 401)
@@ -150,7 +161,22 @@ async function checkRole(role, width) {
   await page.locator('input[type=password]').fill('incorrect')
   await page.locator('button[type=submit]').click()
   await page.getByText(/Sign-in failed/).waitFor()
+  const resend = page.getByRole('button', { name: 'Resend confirmation email' })
+  assert.equal(await resend.count(), 0)
   await page.locator('input[type=password]').fill(password)
+  if (role === 'customer') {
+    await page.locator('button[type=submit]').click()
+    await resend.waitFor()
+    assert.equal(resendCount, 0)
+    await resend.click()
+    await page.getByText(/Request received/).waitFor()
+    assert.equal(resendCount, 1)
+    assert.ok(await page.getByRole('button', { name: /Resend available/ }).isDisabled())
+    await email.fill('changed@example.test')
+    assert.equal(await page.getByText(/Confirm your email before/).count(), 0)
+    await email.fill(user.email)
+    awaitingConfirmation = false
+  }
   await page.locator('button[type=submit]').click()
   await page.getByText(/Updates unavailable/).waitFor()
   await click('Refresh bookings')

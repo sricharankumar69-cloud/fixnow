@@ -45,8 +45,8 @@ interface AuthState {
   recovering: boolean;
   isAuthenticated: boolean;
   initialize: () => () => void;
-  signUp: (email: string, password: string, fullName: string, role: UserRole, phone?: string, application?: { bio: string; experience_years: number; service_radius_km: number }) => Promise<{ error: string | null }>;
-  signIn: (email: string, password: string) => Promise<{ error: string | null; role?: UserRole }>;
+  signUp: (email: string, password: string, fullName: string, role: UserRole, phone?: string, application?: { bio: string; experience_years: number; service_radius_km: number }) => Promise<{ error: string | null; needsConfirmation?: boolean }>;
+  signIn: (email: string, password: string) => Promise<{ error: string | null; role?: UserRole; needsConfirmation?: boolean }>;
   loginAsDemo: (role: UserRole) => void;
   signOut: () => Promise<boolean>;
   updateProfile: (updates: Pick<Profile, 'full_name' | 'phone'>) => Promise<{ error: string | null }>;
@@ -56,6 +56,23 @@ const signedOut = { user: null, recovering: false, isAuthenticated: false, isLoa
 const unavailable = { error: 'Account services are unavailable. Please try again later.' };
 const demoKey = 'fixnow_demo_user';
 let sessionVersion = 0;
+
+// Portal always resolves the signed-in user's actual role from their verified profile.
+function confirmationOptions(role: 'customer' | 'technician') {
+  return import.meta.env.MODE === 'staging' ? { emailRedirectTo: window.location.origin + '/' + role } : {};
+}
+
+function isRateLimited(error: { status?: number; code?: string }) {
+  return error.status === 429 || error.code === 'over_email_send_rate_limit' || error.code === 'over_request_rate_limit';
+}
+
+export async function resendConfirmation(email: string, role: 'customer' | 'technician') {
+  if (isDemo || !isSupabaseConfigured()) return unavailable;
+  const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim(), options: confirmationOptions(role) });
+  if (!error) return { error: null };
+  if (isRateLimited(error)) return { error: 'Email limit reached. Check your inbox or try again later.' };
+  return { error: 'Unable to resend the confirmation email. Please try again later.' };
+}
 
 function validProfile(profile: Profile | null): profile is Profile {
   return !!profile && profile.is_active === true && typeof profile.id === 'string'
@@ -145,16 +162,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
 
     const { data, error } = await supabase.auth.signUp({
-      email,
+      email: email.trim(),
       password,
       options: {
         data: { ...application, full_name: fullName, role, phone },
-        ...(import.meta.env.MODE === 'staging' && { emailRedirectTo: window.location.origin + '/' + role }),
+        ...confirmationOptions(role),
       },
     });
+    if (error && isRateLimited(error)) return { error: 'Too many requests. Check your inbox or try again later.' };
     if (error) return { error: 'Registration could not be completed. Check your details and try again.' };
     if (data.user) {
-      return { error: null };
+      return { error: null, needsConfirmation: !data.session };
     }
     return { error: 'Registration failed. Please try again.' };
   },
@@ -175,7 +193,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       return { error: null, role };
     }
 
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    if (error?.code === 'email_not_confirmed') return { error: null, needsConfirmation: true };
+    if (error && isRateLimited(error)) return { error: 'Too many sign-in attempts. Please wait before trying again.' };
+    if (error && (!error.status || error.status >= 500)) return { error: 'Unable to reach the sign-in service. Please try again later.' };
     if (error) return { error: 'Sign-in failed. Check your email and password or try again later.' };
     const version = ++sessionVersion;
     const profile = data.user ? await verifiedProfile(data.user.id).catch(() => null) : null;
