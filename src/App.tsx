@@ -18,7 +18,7 @@ const DemoRoutes = import.meta.env.DEV ? lazy(() => import('./DemoRoutes')) : nu
 function PageMetadata() {
   const { pathname } = useLocation();
   useEffect(() => {
-    const publicPage = ['/', '/privacy', '/terms'].includes(pathname);
+    const publicPage = import.meta.env.MODE !== 'staging' && ['/', '/privacy', '/terms'].includes(pathname);
     const title = pathname === '/' ? 'Your Appliances Deserve a Quick Fix' :
       pathname === '/privacy' ? 'Privacy policy' : pathname === '/terms' ? 'Terms of service' :
         pathname.startsWith('/auth/') ? 'Account access' : 'Dashboard';
@@ -44,6 +44,9 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      {import.meta.env.MODE === 'staging' && <div className="bg-midnight text-white py-2 text-center text-sm">
+        FixNow staging · Test accounts only · No real service or payment
+      </div>}
       <Toaster position="top-right" toastOptions={{ duration: 3500 }} />
       <PageMetadata />
       <Suspense fallback={<p role="status">Loading FixNow…</p>}>

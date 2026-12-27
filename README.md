@@ -41,3 +41,18 @@ The SQL files are a baseline for **new, isolated databases**. The test fixture l
 [src/lib/schema.sql](src/lib/schema.sql) followed by [src/lib/phase5b.sql](src/lib/phase5b.sql).
 An existing project needs a reviewed migration, verified role permissions, a service
 catalogue and an authorized administrator. Never run the test fixtures against a hosted project.
+
+## Isolated staging
+
+Use a new empty project named `fixnow-staging`. Confirm its project reference and
+free plan in the dashboard before initialization. The `stagingSetup()` export in
+`staging.mjs` returns the baseline and staging-only catalogue in one transaction.
+It refuses a database with existing public tables or accounts. It never creates an
+administrator or sends SQL to a server.
+
+Keep `FIXNOW_STAGING_REF` and `FIXNOW_STAGING_PUBLISHABLE_KEY` in the ignored
+`.env.staging.local` file. Use the bare project reference and its public browser key.
+Configure Auth for `http://localhost:5174` and allow the exact paths `/customer`,
+`/technician` and `/auth/reset-password` on that origin. Keep confirmation enabled.
+Use `npm run staging` to check the marker and start the staging client on localhost
+port 5174. The demo remains on 5173. Use only test accounts and invented addresses.

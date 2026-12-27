@@ -5,7 +5,7 @@ import { uuid_ossp } from '@electric-sql/pglite/contrib/uuid_ossp'
 export const sql = file => readFile(new URL('../' + file, import.meta.url), 'utf8')
 
 // No connection string. Simulate only the database roles and UID provided by Auth.
-export async function fixture() {
+export async function fixture(setup) {
   const db = new PGlite({ extensions: { uuid_ossp } })
   try {
     await db.exec(`
@@ -19,8 +19,12 @@ export async function fixture() {
       $$;
       GRANT USAGE ON SCHEMA auth TO anon,authenticated;
     `)
-    await db.exec(await sql('src/lib/schema.sql'))
-    await db.exec(await sql('src/lib/phase5b.sql'))
+    if (setup) {
+      await db.exec(setup)
+    } else {
+      await db.exec(await sql('src/lib/schema.sql'))
+      await db.exec(await sql('src/lib/phase5b.sql'))
+    }
     return db
   } catch (error) {
     await db.close()

@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "lint": "oxlint src tests vite.config.ts",
+    "staging": "vite --mode staging --host localhost --port 5174 --strictPort",
+    "lint": "oxlint src tests vite.config.ts staging.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/database.test.mjs",
+    "test": "node --test tests/database.test.mjs tests/staging.test.mjs",
     "test:browser": "node tests/browser.mjs",
     "check": "npm run lint && npm run typecheck && npm test",
     "build": "tsc && vite build",

@@ -4,6 +4,7 @@ import { createRequire } from 'node:module'
 import { readFile } from 'node:fs/promises'
 import { build } from 'vite'
 import { asUser, fixture } from './fixture.mjs'
+import { stagingSetup } from '../staging.mjs'
 
 const require = createRequire(import.meta.url)
 const { chromium } = require(process.env.FIXNOW_PLAYWRIGHT || 'playwright')
@@ -16,7 +17,7 @@ Object.assign(process.env, {
 })
 const { output } = await build({ logLevel: 'error', build: { write: false } })
 const files = new Map(output.map(asset => [asset.fileName, asset.code ?? asset.source]))
-const db = await fixture()
+const db = await fixture(await stagingSetup())
 const browser = await chromium.launch({ channel: process.env.FIXNOW_BROWSER || undefined })
 const errors = []
 
@@ -61,9 +62,9 @@ async function checkRole(role, width) {
     switch (end) {
       case 'user': return reply(user)
       case 'profiles': return reply((await query('SELECT * FROM public.profiles'))[0])
-      case 'appliance_categories':
-      case 'services':
-      case 'customer_addresses': return reply([])
+      case 'appliance_categories': return reply(await query('SELECT id,slug,is_active FROM public.appliance_categories WHERE is_active ORDER BY display_order'))
+      case 'services': return reply(await query('SELECT id,category_id,name,slug,base_inspection_fee,is_active FROM public.services WHERE is_active ORDER BY display_order'))
+      case 'customer_addresses': return reply(await query('SELECT id,label,address_line1,address_line2,city,state,pincode FROM public.customer_addresses'))
       case 'visit_board':
         if (failBoard) {
           failBoard = false
@@ -103,6 +104,12 @@ async function checkRole(role, width) {
   await page.getByText(/Updates unavailable/).waitFor()
   await click('Refresh bookings')
   await page.getByText('No matching bookings.').waitFor()
+  if (role === 'customer') {
+    await click('Air conditioner')
+    await page.getByRole('dialog').waitFor()
+    assert.match(await page.getByRole('dialog').textContent(), /AC Deep Power Jet Service · ₹299/)
+    await page.keyboard.press('Escape')
+  }
   assert.equal(await page.locator('meta[name=robots]').getAttribute('content'), 'noindex,nofollow')
   await page.goto(origin + (role === 'admin' ? '/customer' : '/admin'))
   await page.waitForURL(origin + '/' + role)

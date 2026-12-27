@@ -147,7 +147,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { ...application, full_name: fullName, role, phone } },
+      options: {
+        data: { ...application, full_name: fullName, role, phone },
+        ...(import.meta.env.MODE === 'staging' && { emailRedirectTo: window.location.origin + '/' + role }),
+      },
     });
     if (error) return { error: 'Registration could not be completed. Check your details and try again.' };
     if (data.user) {
