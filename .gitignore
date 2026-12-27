@@ -13,7 +13,44 @@ dist-ssr
 *.local
 .env
 .env.*
+*.env
+.env-*
 !.env.example
+
+# Local hosting links, design archives and testing workspaces
+.vercel/
+design-references/
+.playwright-mcp/
+playwright-report/
+test-results/
+phase*-checks/
+
+# Account exports, session files and private sign-in helpers
+*.clixml
+*.pem
+*.pfx
+*.key
+**/.auth/
+storageState*.json
+*credentials*.json
+*credentials*.txt
+FixNow-Staging-Logins*
+*login*.ps1
+*login*.cmd
+*login*.bat
+*login*.sh
+*login*.mjs
+*login*.cjs
+*login*.js
+
+# Private reports and local staging notes, never application migrations
+security-reports/
+private-reports/
+gitleaks*.json
+*.sarif
+FixNow-Security-*
+FixNow-Phase*
+vulnerabilities.pdf
 
 # Editor directories and files
 .vscode/*
