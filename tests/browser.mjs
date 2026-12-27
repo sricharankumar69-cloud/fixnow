@@ -21,6 +21,51 @@ const db = await fixture(await stagingSetup())
 const browser = await chromium.launch({ channel: process.env.FIXNOW_BROWSER || undefined })
 const errors = []
 
+// Drive the real Supabase client with disposable, intercepted email callbacks.
+async function checkEmailLinks(page, token, deactivate, changes) {
+  const callback = type => '#' + new URLSearchParams({
+    access_token: token, refresh_token: crypto.randomUUID(), expires_in: '3600', token_type: 'bearer', type,
+  })
+  const signOut = tab => tab.getByRole('button', { name: 'Sign Out', exact: true })
+  const customer = origin + '/customer'
+  await page.goto(customer + callback('signup'))
+  await signOut(page).waitFor()
+  assert.equal(new URL(page.url()).hash, '')
+  await page.reload()
+  await signOut(page).waitFor()
+  const second = await page.context().newPage()
+  second.on('pageerror', error => errors.push(error.name))
+  await second.goto(customer)
+  await signOut(second).waitFor()
+  await signOut(page).click()
+  await Promise.all([page.waitForURL('**/auth/login'), second.waitForURL('**/auth/login')])
+  await second.close()
+
+  const reset = origin + '/auth/reset-password'
+  const password = page.locator('input[type=password]')
+  await page.goto(reset + '#error=access_denied&error_code=otp_expired&error_description=Link+expired')
+  await page.getByRole('link', { name: 'Request a new recovery link' }).waitFor()
+  assert.equal(await password.count(), 0)
+  assert.equal(changes(), 0)
+  // A fragment-only change would reuse the expired page and skip Auth initialization.
+  await page.getByRole('link', { name: 'Request a new recovery link' }).click()
+  await page.waitForURL('**/auth/forgot-password')
+  await page.goto(reset + callback('recovery'))
+  await password.waitFor()
+  assert.equal(new URL(page.url()).hash, '')
+  await password.fill(crypto.randomUUID())
+  await page.locator('button[type=submit]').click()
+  await page.waitForURL('**/auth/login')
+  assert.equal(changes(), 1)
+  await page.goto(customer)
+  await page.waitForURL('**/auth/login')
+
+  await deactivate()
+  await page.goto(customer + callback('signup'))
+  await page.waitForURL('**/auth/login')
+  console.log('PASS email confirmation, reload, cross-tab logout, expired link, recovery and inactive profile')
+}
+
 // Synthetic Auth supplies identity only. Reads use the application's database roles.
 async function checkRole(role, width) {
   const context = await browser.newContext({ viewport: { width, height: 820 }, serviceWorkers: 'block' })
@@ -32,6 +77,7 @@ async function checkRole(role, width) {
   const query = statement => asUser(db, user.id, statement)
   let failBoard = true
   let failLogout = role === 'customer'
+  let passwordChanges = 0
   await context.route('**/*', async route => {
     const req = route.request()
     const url = new URL(req.url())
@@ -60,8 +106,13 @@ async function checkRole(role, width) {
     }
     if (req.headers().authorization !== 'Bearer ' + token) return reply({}, 401)
     switch (end) {
-      case 'user': return reply(user)
-      case 'profiles': return reply((await query('SELECT * FROM public.profiles'))[0])
+      case 'user':
+        if (req.method() === 'PUT' && req.postDataJSON().password) passwordChanges++
+        return reply(user)
+      case 'profiles': {
+        const [profile] = await query('SELECT * FROM public.profiles')
+        return profile ? reply(profile) : reply({ code: 'PGRST116' }, 406)
+      }
       case 'appliance_categories': return reply(await query('SELECT id,slug,is_active FROM public.appliance_categories WHERE is_active ORDER BY display_order'))
       case 'services': return reply(await query('SELECT id,category_id,name,slug,base_inspection_fee,is_active FROM public.services WHERE is_active ORDER BY display_order'))
       case 'customer_addresses': return reply(await query('SELECT id,label,address_line1,address_line2,city,state,pincode FROM public.customer_addresses'))
@@ -118,6 +169,11 @@ async function checkRole(role, width) {
   await page.waitForURL('**/auth/login')
   await page.goto(origin + '/' + role)
   await page.waitForURL('**/auth/login')
+  if (role === 'customer') {
+    await checkEmailLinks(page, token,
+      () => db.query('UPDATE public.profiles SET is_active=false WHERE id=$1', [user.id]),
+      () => passwordChanges)
+  }
   await context.close()
   console.log('PASS', role, width, 'metadata, sign-in, retry, role redirect, sign-out and reload')
 }
